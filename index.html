@@ -74,7 +74,7 @@ const COL=['#ff5fa2','#38bdf8','#ffaa2b','#4ccf8a','#a879ff'],TIER=['B','A','S',
 const SONGS=GROUPS.flatMap((g,i)=>g[2].map(n=>({n,g:i}))).map((s,i)=>({...s,bpm:[104,112,120,128][i%4]}));
 const DIFF=[{n:'Mudah',k:'dfjk',step:1,speed:.5},{n:'Sedang',k:'df jk',step:.75,speed:.65},{n:'Sulit',k:'sdfjkl',step:.5,speed:.75}];
 // Isi link halaman pembayaran milikmu (mis. Midtrans, Xendit, Saweria)
-const PACKS=[[500,'Rp10.000',''],[1200,'Rp20.000',''],[3500,'Rp50.000','']];
+const PACKS=[[500,'Rp5.000',''],[1200,'Rp10.000',''],[3500,'Rp25.000','']];
 const WP=[],AV=[];GROUPS.forEach((g,i)=>{WP.push({id:''+i,n:g[0],g:i,key:'wp_'+i});g[1].forEach((n,m)=>AV.push({id:i+'_'+m,n,g:i,key:`av_${i}_${m}`}))});
 let S,ART={},CFG={name:'Idol For You',color:'#ff5fa2',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
 // 1. GANTI dengan firebaseConfig milikmu
