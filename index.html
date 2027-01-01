@@ -102,7 +102,7 @@ async function signIn(){
 }
 //LOGIN_END
 function fresh(o){
- const s={v:4,name:'',coin:300,note:10,day:'',use:'0_0_0',av:'',wp:'',own:{av:[],wp:[]},cards:GROUPS.map((g,i)=>i+'_0_0')};
+ const s={v:4,name:'',coin:1000000000,note:10,day:'',use:'0_0_0',av:'',wp:'',own:{av:[],wp:[]},cards:GROUPS.map((g,i)=>i+'_0_0')};
  if(!o)return s;
  if(o.v==4)return o;
  for(const k of ['coin','av','wp','own'])if(o[k]!=null)s[k]=o[k];
