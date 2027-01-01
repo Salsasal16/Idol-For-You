@@ -74,7 +74,6 @@ const COL=['#ff5fa2','#38bdf8','#ffaa2b','#4ccf8a','#a879ff'],TIER=['B','A','S',
 const SONGS=GROUPS.flatMap((g,i)=>g[2].map(n=>({n,g:i}))).map((s,i)=>({...s,bpm:[104,112,120,128][i%4]}));
 const DIFF=[{n:'Mudah',k:'dfjk',step:1,speed:.5},{n:'Sedang',k:'df jk',step:.75,speed:.65},{n:'Sulit',k:'sdfjkl',step:.5,speed:.75}];
 // GANTI dengan link Saweria milikmu. 1 koin = Rp1
-const SAWERIA='https://saweria.co/USERNAME_KAMU';
 // peluang (%) untuk tingkat B, A, S, SS, SSR
 const ODDS=[40,30,18,9,3];
 const CARDPACKS=[['Spesial',1000,[35,30,22,10,3]],['Diamond',5000,[10,25,35,22,8]],['Angel',10000,[0,10,35,35,20]]];
