@@ -73,8 +73,8 @@ const GROUPS=[['FELIZZ',['Chari','Jaoying','Chelsea','Pream','Acare','Sangt'],['
 const COL=['#ff5fa2','#38bdf8','#ffaa2b','#4ccf8a','#a879ff'],TIER=['B','A','S','SS','SSR'],BONUS=[5,8,12,16,20],EVENT=[['Tahun Baru',400],['Bintang Pesta',600],['Kembang Api',800]];
 const SONGS=GROUPS.flatMap((g,i)=>g[2].map(n=>({n,g:i}))).map((s,i)=>({...s,bpm:[104,112,120,128][i%4]}));
 const DIFF=[{n:'Mudah',k:'dfjk',step:1,speed:.5},{n:'Sedang',k:'df jk',step:.75,speed:.65},{n:'Sulit',k:'sdfjkl',step:.5,speed:.75}];
-// Isi link halaman pembayaran milikmu (mis. Midtrans, Xendit, Saweria)
-const PACKS=[[500,'Rp5.000',''],[1200,'Rp10.000',''],[3500,'Rp25.000','']];
+// Isi link halaman pembayaran milikmu (saat ini Trakteer)
+const PACKS=[[500,'Rp5.000','https://trakteer.id/hyun-sa-3cajc'],[1200,'Rp10.000','https://trakteer.id/hyun-sa-3cajc'],[3500,'Rp25.000','https://trakteer.id/hyun-sa-3cajc']];
 const WP=[],AV=[];GROUPS.forEach((g,i)=>{WP.push({id:''+i,n:g[0],g:i,key:'wp_'+i});g[1].forEach((n,m)=>AV.push({id:i+'_'+m,n,g:i,key:`av_${i}_${m}`}))});
 let S,ART={},CFG={name:'Idol For You',color:'#ff5fa2',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
 // 1. GANTI dengan firebaseConfig milikmu
@@ -156,7 +156,7 @@ function draw(){
   g[1].forEach((n,m)=>TIER.forEach((r,t)=>{const id=`${i}_${m}_${t}`,own=S.cards.includes(id);tile(box.id,'c_'+id,i,n,`${r} +${BONUS[t]}%`,team().includes(id),!own,()=>{if(own)equip(id)})}));
  });
  EVENT.forEach(([n,h],j)=>{const id='e_'+j,own=S.cards.includes(id);tile('event',id,9,n,own?(team().includes(id)?'Di tim':'+20% poin'):h+' koin',team().includes(id),false,()=>{if(own)equip(id);else if(pay(h)){S.cards.push(id);save();draw()}})});
- for(const[c,rp,link]of PACKS){const b=el('button','',`${c} koin, ${rp}`);b.onclick=()=>{if(link.startsWith('https://')){open(link,'_blank','noopener');$('status').textContent='Koin ditambahkan setelah pembayaran diverifikasi developer.'}else $('status').textContent='Pembayaran belum aktif.'};$('money').append(b)}
+ for(const[c,rp,link]of PACKS){const b=el('button','',`${c} koin, ${rp}`);b.onclick=()=>{if(link.startsWith('https://')){open(link,'_blank','noopener');$('status').textContent=`Bayar ${rp}, lalu tulis ID ini di pesan Trakteer: ${uid}. Koin ditambahkan setelah diverifikasi developer.`}else $('status').textContent='Pembayaran belum aktif.'};$('money').append(b)}
  DIFF.forEach((d,i)=>{const b=el('button',i==diff?'on':'',`${d.n}, ${d.k.length} lajur`);b.onclick=()=>{diff=i;draw()};$('diff').append(b)});
  SONGS.forEach(s=>{const b=el('button','',`${s.n} (${GROUPS[s.g][0]}), bonus kartu +${bonus(s.g)}%`),r=el('div','row');b.onclick=()=>start(s);r.append(b);$('list').append(r)});
 }
