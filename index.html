@@ -57,7 +57,7 @@ const DIFF=[{n:'Mudah',k:'dfjk',step:1,speed:.5},{n:'Sedang',k:'df jk',step:.75,
 // Isi link halaman pembayaran milikmu (mis. Midtrans, Xendit, Saweria)
 const PACKS=[[500,'Rp10.000',''],[1200,'Rp20.000',''],[3500,'Rp50.000','']];
 const WP=[],AV=[];GROUPS.forEach((g,i)=>{WP.push({id:''+i,n:g[0],g:i,key:'wp_'+i});g[1].forEach((n,m)=>AV.push({id:i+'_'+m,n,g:i,key:`av_${i}_${m}`}))});
-let S,ART={},CFG={name:'Panggung Irama',color:'#7047eb',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
+let S,ART={},CFG={name:'Idol For You',color:'#7047eb',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
 // 1. GANTI dengan firebaseConfig milikmu
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
