@@ -79,7 +79,7 @@ const ODDS=[40,30,20,10,1];
 const CARDPACKS=[['Spesial',10,[35,20,15,1,0.1]],['Diamond',50,[40,30,20,5,0.5]],['Angel',100,[50,35,25,10,1]]];
 const oddsText=o=>TIER.map((t,i)=>`${t} ${o[i]}%`).join(', ');
 function roll(o){let x=Math.random()*100,i=0;while(i<o.length-1&&x>=o[i])x-=o[i++];return i}
-function drawCard(g,o){const r=roll(o),m=Math.random()*GROUPS[g][1].length|0,id=`${g}_${m}_${r}`,dup=S.cards.includes(id);if(dup)S.coin+=30;else S.cards.push(id);return{g,m,r,id,dup}}
+function drawCard(g,o){const r=roll(o),m=Math.random()*GROUPS[g][1].length|0,id=`${g}_${m}_${r}`,dup=S.cards.includes(id);if(dup)S.coin+=10;else S.cards.push(id);return{g,m,r,id,dup}}
 const WP=[],AV=[];GROUPS.forEach((g,i)=>{WP.push({id:''+i,n:g[0],g:i,key:'wp_'+i});g[1].forEach((n,m)=>AV.push({id:i+'_'+m,n,g:i,key:`av_${i}_${m}`}))});
 let S,ART={},CFG={name:'Idol For You',color:'#ff5fa2',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
 // 1. GANTI dengan firebaseConfig milikmu
