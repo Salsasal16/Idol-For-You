@@ -56,7 +56,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b9d6}
 .ring{border:4px solid #fff;background:#ff5fa244}#mid{color:#ff3d8f;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff}
 #status:not(:empty){background:#fff;border-radius:16px;padding:8px 12px;max-width:760px;margin:8px auto}
 </style></head><body><main>
-<section id="login"><h1 class="title">Panggung Irama</h1><button class="main" id="signin">Masuk dengan Google</button><p id="lmsg" role="status"></p></section>
+<section id="login"><h1 class="title">Idol For You</h1><button class="main" id="signin">Masuk dengan Google</button><p id="lmsg" role="status"></p></section>
 <section id="setup" hidden><h2>Buat profilmu</h2><input id="uname" maxlength="20" placeholder="Username" aria-label="Username"><h3>Pilih 1 foto profil gratis</h3><div class="grid" id="sav"></div><h3>Pilih 1 wallpaper gratis</h3><div class="grid" id="swp"></div><p><button class="main" id="done">Lanjut</button> <span id="smsg" role="status"></span></p></section>
 <section id="home" hidden><div id="top"><div id="ava"></div><div><b id="who"></b><br><span class="wallet"></span></div><span style="flex:1"></span><button id="dev" hidden>Pengaturan</button></div><div id="menu"><button data-go="cards">Koleksi kartu</button><button data-go="shop">Shop</button><button class="main" data-go="play">Mainkan</button></div></section>
 <div id="sub" class="row" hidden><button data-go="home">Kembali</button><b id="head"></b><span class="wallet"></span></div>
@@ -78,9 +78,18 @@ const PACKS=[[500,'Rp10.000',''],[1200,'Rp20.000',''],[3500,'Rp50.000','']];
 const WP=[],AV=[];GROUPS.forEach((g,i)=>{WP.push({id:''+i,n:g[0],g:i,key:'wp_'+i});g[1].forEach((n,m)=>AV.push({id:i+'_'+m,n,g:i,key:`av_${i}_${m}`}))});
 let S,ART={},CFG={name:'Panggung Irama',color:'#ff5fa2',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
 // 1. GANTI dengan firebaseConfig milikmu
-const firebaseConfig={apiKey:"ISI_API_KEY",authDomain:"ISI_PROJECT.firebaseapp.com",projectId:"ISI_PROJECT_ID",appId:"ISI_APP_ID"};
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyB1andmYWyFkxxBkN2OJIXaJ-J4fFfjYDA",
+  authDomain: "idol-for-you.firebaseapp.com",
+  projectId: "idol-for-you",
+  storageBucket: "idol-for-you.firebasestorage.app",
+  messagingSenderId: "653792270671",
+  appId: "1:653792270671:web:a9c5aadbccbe3bdfcd4d3a",
+  measurementId: "G-0T5WVV20CS"
+};
 // 2. GANTI dengan email Google developer (sama dengan yang di Rules)
-const DEV_EMAIL="ISI_EMAIL_DEVELOPER";
+const DEV_EMAIL="kim.hyunsa01@gmail.com";
 firebase.initializeApp(firebaseConfig);
 async function signIn(){
  const r=await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
