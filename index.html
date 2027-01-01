@@ -1,11 +1,12 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Idol For You</title>
+<title>Panggung Irama</title>
 <meta name="claude:search" content="Game irama dengan login, pilihan foto profil dan wallpaper, koleksi kartu per grup, shop, not musik, serta tiga tingkat kesulitan dengan not tahan dan not berbelok. Bergaya panggung konser.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
 <style>
 :root{box-sizing:border-box;color-scheme:dark;--bg:#100b29;--panel:#251c5c;--ink:#f4f1ff;--ac:#7047eb;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:inherit}html,body{height:100%;margin:0}
@@ -36,13 +37,31 @@ svg,.gem{position:absolute;pointer-events:none}svg{inset:0;width:100%;height:100
 #mid{position:absolute;top:30%;width:100%;text-align:center;font-size:2rem;font-weight:800;pointer-events:none;white-space:pre-line}
 [hidden]{display:none!important}
 @media(orientation:portrait) and (max-width:700px){main,#game{position:fixed;inset:auto;top:0;left:100vw;width:100dvh;height:100dvw;min-height:0;overflow:auto;transform-origin:0 0;transform:rotate(90deg)}#menu{margin-top:14vh}#login{padding-top:4vh}}
+/* tema pastel */
+:root{color-scheme:light;--bg:#fff1f8;--panel:#fff;--ink:#4b2667;--ac:#ff5fa2}
+body{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+main{background:linear-gradient(#fff4fa99,#f1f6ffcc),var(--wp,linear-gradient(#ffd6ec,#d9ecff)) center/cover}
+h1{font-size:3rem;color:var(--ac);text-shadow:3px 3px 0 #fff,6px 6px 0 #ffd75e}h2,h3,summary,#head{color:var(--ink)}
+button,input,select{border:3px solid #ffd3e8;border-radius:999px;box-shadow:0 4px 0 #f3b9d6}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b9d6}
+.main,.on{background:var(--ac);color:#fff;border-color:#fff}
+.card{border:4px solid #fff;border-radius:18px;color:#fff}.card.on{border-color:#ffc933;box-shadow:0 0 0 3px #ffc933}.card.lock{filter:grayscale(.7) brightness(.8)}
+#login::before{content:"🎀 🎤 🎀";font-size:3rem;display:block;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}@media(prefers-reduced-motion:reduce){#login::before{animation:none}}
+#top,#sub,details{background:#ffffffe6;border-radius:24px;padding:8px 12px;margin-bottom:10px}
+#menu button{border-radius:28px;font-size:1.2rem}#menu button::before{display:block;font-size:2.4rem}
+#menu [data-go=cards]::before{content:"💖"}#menu [data-go=shop]::before{content:"🛍️"}#menu [data-go=play]::before{content:"🎵"}
+#list button{width:100%;border-radius:22px;text-align:left}#list button::before{content:"🎧 "}
+#game{background:linear-gradient(#cfe8ff,#ffd9ee 70%,#fff3c4)}.lane{border-color:#fff}.lane:nth-child(odd){background:#ffffff40}.lane.hit{background:linear-gradient(transparent,#fff)}
+.ring{border:4px solid #fff;background:#ff5fa244}#mid{color:#ff3d8f;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff}
+#status:not(:empty){background:#fff;border-radius:16px;padding:8px 12px;max-width:760px;margin:8px auto}
 </style></head><body><main>
-<section id="login"><h1 class="title">Idol For You</h1><button class="main" id="signin">Masuk dengan Google</button><p id="lmsg" role="status"></p></section>
+<section id="login"><h1 class="title">Panggung Irama</h1><button class="main" id="signin">Masuk dengan Google</button><p id="lmsg" role="status"></p></section>
 <section id="setup" hidden><h2>Buat profilmu</h2><input id="uname" maxlength="20" placeholder="Username" aria-label="Username"><h3>Pilih 1 foto profil gratis</h3><div class="grid" id="sav"></div><h3>Pilih 1 wallpaper gratis</h3><div class="grid" id="swp"></div><p><button class="main" id="done">Lanjut</button> <span id="smsg" role="status"></span></p></section>
 <section id="home" hidden><div id="top"><div id="ava"></div><div><b id="who"></b><br><span class="wallet"></span></div><span style="flex:1"></span><button id="dev" hidden>Pengaturan</button></div><div id="menu"><button data-go="cards">Koleksi kartu</button><button data-go="shop">Shop</button><button class="main" data-go="play">Mainkan</button></div></section>
 <div id="sub" class="row" hidden><button data-go="home">Kembali</button><b id="head"></b><span class="wallet"></span></div>
 <p id="status" role="status"></p>
-<section id="cards" hidden></section>
+<section id="cards" hidden><p id="tinfo"></p><div id="groups"></div></section>
 <section id="shop" hidden><h3>Koin (uang asli)</h3><div class="row" id="money"></div><h3>Not musik</h3><p>1 not musik untuk sekali main. Tiap hari diisi sampai minimal 5.</p><button id="buynote">Beli 5 not (100 koin)</button><h3>Kartu spesial event</h3><div class="grid" id="event"></div><h3>Foto profil (200 koin)</h3><div class="grid" id="avs"></div><h3>Wallpaper (300 koin)</h3><div class="grid" id="wps"></div></section>
 <section id="play" hidden><div class="row" id="diff"></div><div id="list"></div></section>
 <section id="settings" hidden><p>Khusus developer. Berlaku untuk semua pemain.</p><label>Nama game <input id="gname"></label><br><label>Warna <input type="color" id="gcolor"></label><br><label>Offset not (ms) <input type="number" id="goff"></label><div class="row"><select id="song" aria-label="Lagu"></select><label>BPM <input type="number" id="bpm"></label></div><h3>Gambar</h3><select id="art" aria-label="Pilih gambar"></select><input type="file" id="file" accept="image/*" aria-label="File gambar"></section>
@@ -51,26 +70,17 @@ svg,.gem{position:absolute;pointer-events:none}svg{inset:0;width:100%;height:100
 <script>
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const GROUPS=[['FELIZZ',['Chari','Jaoying','Chelsea','Pream','Acare','Sangt'],['See Through','SLAY','Friend List','Cat Me If You Can']],['NamtanFilm',['Namtan','Film','NamtanFilm'],['Pluto',"A Princess' Tale",'Favorite Toxic']],['MilkLove',['Milk','Love','MilkLove'],['Tilt','Shot-Feel','My Only Champion','Cross the Line']],['EmiBonnie',['Emi','Bonnie','EmiBonnie'],['Fall For You','Red Kiss',"Kissin' Out of Dream",'Moonkey']],['T-POP',['GALCHANIE'],['Baby Tee']]];
-const COL=['#e0508a','#1d9fc9','#e09015','#3f9b55','#8a5cf0'],TIER=['B','A','S','SS','SSR'],BONUS=[5,8,12,16,20],EVENT=[['Tahun Baru',400],['Bintang Pesta',600],['Kembang Api',800]];
+const COL=['#ff5fa2','#38bdf8','#ffaa2b','#4ccf8a','#a879ff'],TIER=['B','A','S','SS','SSR'],BONUS=[5,8,12,16,20],EVENT=[['Tahun Baru',400],['Bintang Pesta',600],['Kembang Api',800]];
 const SONGS=GROUPS.flatMap((g,i)=>g[2].map(n=>({n,g:i}))).map((s,i)=>({...s,bpm:[104,112,120,128][i%4]}));
 const DIFF=[{n:'Mudah',k:'dfjk',step:1,speed:.5},{n:'Sedang',k:'df jk',step:.75,speed:.65},{n:'Sulit',k:'sdfjkl',step:.5,speed:.75}];
 // Isi link halaman pembayaran milikmu (mis. Midtrans, Xendit, Saweria)
 const PACKS=[[500,'Rp10.000',''],[1200,'Rp20.000',''],[3500,'Rp50.000','']];
 const WP=[],AV=[];GROUPS.forEach((g,i)=>{WP.push({id:''+i,n:g[0],g:i,key:'wp_'+i});g[1].forEach((n,m)=>AV.push({id:i+'_'+m,n,g:i,key:`av_${i}_${m}`}))});
-let S,ART={},CFG={name:'Idol For You',color:'#7047eb',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
+let S,ART={},CFG={name:'Panggung Irama',color:'#ff5fa2',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
 // 1. GANTI dengan firebaseConfig milikmu
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyB1andmYWyFkxxBkN2OJIXaJ-J4fFfjYDA",
-  authDomain: "idol-for-you.firebaseapp.com",
-  projectId: "idol-for-you",
-  storageBucket: "idol-for-you.firebasestorage.app",
-  messagingSenderId: "653792270671",
-  appId: "1:653792270671:web:a9c5aadbccbe3bdfcd4d3a",
-  measurementId: "G-0T5WVV20CS"
-};
+const firebaseConfig={apiKey:"ISI_API_KEY",authDomain:"ISI_PROJECT.firebaseapp.com",projectId:"ISI_PROJECT_ID",appId:"ISI_APP_ID"};
 // 2. GANTI dengan email Google developer (sama dengan yang di Rules)
-const DEV_EMAIL="kim.hyunsa01@gmail.com";
+const DEV_EMAIL="ISI_EMAIL_DEVELOPER";
 firebase.initializeApp(firebaseConfig);
 async function signIn(){
  const r=await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
@@ -108,8 +118,11 @@ function go(p){
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('dev').onclick=()=>{if(dev)go('settings')};
-const bg=(key,g)=>ART[key]?`url(${ART[key]})`:`linear-gradient(145deg,${COL[g]??'#c4473a'},#1b1250)`;
+const bg=(key,g)=>ART[key]?`url(${ART[key]})`:`linear-gradient(145deg,${COL[g]??'#c4473a'},#ffc4e1)`;
 function tile(box,key,g,title,sub,on,lock,fn){const b=el('button','card'+(on?' on':'')+(lock?' lock':''));b.style.backgroundImage=bg(key,g);if(key.startsWith('wp'))b.style.aspectRatio='16/9';b.append(el('b','',title),el('span','',sub));b.onclick=fn;$(box).append(b)}
+const team=()=>S.team||(S.team=[S.use]);
+const bonus=g=>team().reduce((a,id)=>{const c=id.split('_');return a+(c[0]=='e'?20:BONUS[c[2]]*(+c[0]==g?2:1))},0);
+function equip(id){const t=team(),i=t.indexOf(id);if(i>=0)t.splice(i,1);else if(t.length<3)t.push(id);else{$('status').textContent='Tim penuh. Lepas satu kartu dulu.';return}save();draw();$('status').textContent=`Tim ${t.length}/3 kartu.`}
 function pay(cost){if(S.coin<cost){$('status').textContent='Koin kurang.';return false}S.coin-=cost;return true}
 function draw(){
  document.documentElement.style.setProperty('--ac',CFG.color);document.title=CFG.name;document.querySelector('.title').textContent=CFG.name;
@@ -118,7 +131,8 @@ function draw(){
  document.querySelector('main').style.setProperty('--wp',wp&&$('setup').hidden?bg(wp.key,wp.g):'radial-gradient(circle at 50% 0,var(--ac),#100b29 65%)');
  $('ava').style.backgroundImage=av?bg(av.key,av.g):'';$('who').textContent=S.name;$('dev').hidden=!dev;
  document.querySelectorAll('.wallet').forEach(w=>w.textContent=`${S.coin} koin, ${S.note} not`);
- for(const id of ['sav','swp','avs','wps','event','cards','list','diff','money'])$(id).replaceChildren();
+ $('tinfo').textContent=`Tim kartu ${team().length}/3. Ketuk kartu untuk memasang atau melepas. Bonus grup sendiri dua kali lipat.`;
+ for(const id of ['sav','swp','avs','wps','event','groups','list','diff','money'])$(id).replaceChildren();
  for(const[t,list,price]of[['av',AV,200],['wp',WP,300]])for(const x of list){
   tile('s'+t,x.key,x.g,x.n,S[t]===x.id?'Dipilih':'',S[t]===x.id,false,()=>{S[t]=x.id;draw()});
   const own=S.own[t].includes(x.id);
@@ -127,15 +141,15 @@ function draw(){
  GROUPS.forEach((g,i)=>{
   const d=el('details'),box=el('div','grid'),btn=el('button','main','Buka kartu (100 koin)');box.id='g'+i;
   const total=g[1].length*5,have=S.cards.filter(c=>c.startsWith(i+'_')).length;
-  d.open=draw.open===i;d.append(el('summary','',`${g[0]} (${have}/${total})`),btn,box);d.ontoggle=()=>{if(d.open)draw.open=i};$('cards').append(d);
+  d.open=draw.open===i;d.append(el('summary','',`${g[0]} (${have}/${total})`),btn,box);d.ontoggle=()=>{if(d.open)draw.open=i};$('groups').append(d);
   btn.onclick=()=>{if(!pay(100))return;const x=Math.random(),r=x<.03?4:x<.12?3:x<.3?2:x<.6?1:0,m=Math.random()*g[1].length|0,id=`${i}_${m}_${r}`,dup=S.cards.includes(id);
    if(dup)S.coin+=30;else S.cards.push(id);save();draw();$('status').textContent=`${g[1][m]} ${TIER[r]}${dup?' sudah ada, 30 koin kembali.':' masuk koleksi!'}`};
-  g[1].forEach((n,m)=>TIER.forEach((r,t)=>{const id=`${i}_${m}_${t}`,own=S.cards.includes(id);tile(box.id,'c_'+id,i,n,r,S.use==id,!own,()=>{if(own){S.use=id;save();draw()}})}));
+  g[1].forEach((n,m)=>TIER.forEach((r,t)=>{const id=`${i}_${m}_${t}`,own=S.cards.includes(id);tile(box.id,'c_'+id,i,n,`${r} +${BONUS[t]}%`,team().includes(id),!own,()=>{if(own)equip(id)})}));
  });
- EVENT.forEach(([n,h],j)=>{const id='e_'+j,own=S.cards.includes(id);tile('event',id,9,n,own?'Dimiliki':h+' koin',false,false,()=>{if(!own&&pay(h)){S.cards.push(id);save();draw()}})});
+ EVENT.forEach(([n,h],j)=>{const id='e_'+j,own=S.cards.includes(id);tile('event',id,9,n,own?(team().includes(id)?'Di tim':'+20% poin'):h+' koin',team().includes(id),false,()=>{if(own)equip(id);else if(pay(h)){S.cards.push(id);save();draw()}})});
  for(const[c,rp,link]of PACKS){const b=el('button','',`${c} koin, ${rp}`);b.onclick=()=>{if(link.startsWith('https://')){open(link,'_blank','noopener');$('status').textContent='Koin ditambahkan setelah pembayaran diverifikasi developer.'}else $('status').textContent='Pembayaran belum aktif.'};$('money').append(b)}
  DIFF.forEach((d,i)=>{const b=el('button',i==diff?'on':'',`${d.n}, ${d.k.length} lajur`);b.onclick=()=>{diff=i;draw()};$('diff').append(b)});
- SONGS.forEach(s=>{const b=el('button','',`${s.n} (${GROUPS[s.g][0]})`),r=el('div','row');b.onclick=()=>start(s);r.append(b);$('list').append(r)});
+ SONGS.forEach(s=>{const b=el('button','',`${s.n} (${GROUPS[s.g][0]}), bonus kartu +${bonus(s.g)}%`),r=el('div','row');b.onclick=()=>start(s);r.append(b);$('list').append(r)});
 }
 $('done').onclick=()=>{const n=$('uname').value.trim()||S.name;if(!n||!S.av||S.wp===''){$('smsg').textContent='Isi username, pilih foto, dan pilih wallpaper dulu.';return}S.name=n;for(const t of ['av','wp'])if(!S.own[t].includes(S[t]))S.own[t].push(S[t]);save();go('home')};
 $('buynote').onclick=()=>{if(pay(100)){S.note+=5;save();draw()}};
@@ -154,7 +168,7 @@ function tone(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.ty
 async function start(s){
  if(play)return;if(S.note<1){$('status').textContent='Not musik habis. Beli di Shop.';return}
  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
- const d=DIFF[diff],n=d.k.length,beat=60/(CFG.bpms[s.n]||s.bpm),p=play={d,n,s,out:ac.createGain(),notes:[],score:0,combo:0,miss:0};
+ const d=DIFF[diff],n=d.k.length,beat=60/(CFG.bpms[s.n]||s.bpm),p=play={d,n,s,out:ac.createGain(),notes:[],score:0,combo:0,miss:0,extra:0,boost:bonus(s.g)};
  p.out.connect(ac.destination);$('game').hidden=false;$('mid').textContent='Memuat';$('lanes').replaceChildren();$('gems').replaceChildren();$('trail').replaceChildren();$('hud').textContent='0';
  let buf;try{const r=await fetch('audio/'+s.n.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.mp3');if(r.ok)buf=await ac.decodeAudioData(await r.arrayBuffer())}catch(e){}
  if(play!==p)return;
@@ -176,7 +190,7 @@ async function start(s){
 // posisi lajur not pada u (0..1), belokan dibuat halus
 function at(o,u){const a=o.path;if(a.length<2)return a[0];const x=Math.min(1,Math.max(0,u))*(a.length-1),i=Math.min(a.length-2,x|0),f=x-i;return a[i]+(a[i+1]-a[i])*f*f*(3-2*f)}
 const now=()=>ac.currentTime-play.t0-CFG.off/1000,pressed=()=>[...held.values(),...keys];
-function judge(text,pts){const p=play;if(pts){p.combo++;const c=S.use.split('_'),b=c[0]=='e'?20:BONUS[c[2]]*(+c[0]==p.s.g?2:1);p.score+=Math.round(pts*(1+b/100)*(1+Math.min(p.combo,50)/100))}else{p.combo=0;p.miss++}$('mid').textContent=text+(p.combo>1?`\n${p.combo} kombo`:'');$('hud').textContent=p.score}
+function judge(text,pts){const p=play;if(pts){p.combo++;const base=Math.round(pts*(1+Math.min(p.combo,50)/100)),plus=Math.round(base*p.boost/100);p.score+=base+plus;p.extra+=plus}else{p.combo=0;p.miss++}$('mid').textContent=text+(p.combo>1?`\n${p.combo} kombo`:'');$('hud').textContent=`${p.score}  💖+${p.boost}%`}
 function end(o,text,pts){o.done=true;o.e.remove();o.line?.remove();judge(text,pts)}
 function loop(){
  const p=play;if(!p)return;const t=now(),y=time=>85-(time-t)*p.d.speed*100,x=l=>(l+.5)*100/p.n;
@@ -189,7 +203,7 @@ function loop(){
   o.e.hidden=false;o.e.style.left=x(at(o,u))+'%';o.e.style.top=(o.on?85:y(o.t))+'%';
   if(o.line)o.line.setAttribute('points',Array.from({length:25},(_,k)=>{const v=u+(1-u)*k/24;return x(at(o,v))+','+y(o.t+v*o.dur)}).join(' '));
  }
- if(t>p.len){const c=Math.round(p.score/200);S.coin+=c;save();quit();$('status').textContent=`${p.s.n}: skor ${p.score}, ${p.miss?p.miss+' miss':'full combo'}, +${c} koin`;return}
+ if(t>p.len){const c=Math.round(p.score/200);S.coin+=c;save();quit();$('status').textContent=`${p.s.n}: skor ${p.score} (${p.extra} dari kartu), ${p.miss?p.miss+' miss':'full combo'}, +${c} koin`;return}
  requestAnimationFrame(loop);
 }
 function hit(l){
