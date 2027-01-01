@@ -76,7 +76,7 @@ const DIFF=[{n:'Mudah',k:'dfjk',step:1,speed:.5},{n:'Sedang',k:'df jk',step:.75,
 // GANTI dengan link Saweria milikmu. 1 koin = Rp1
 // peluang (%) untuk tingkat B, A, S, SS, SSR
 const ODDS=[40,30,18,9,3];
-const CARDPACKS=[['Spesial',1000,[35,30,22,10,3]],['Diamond',5000,[10,25,35,22,8]],['Angel',10000,[0,10,35,35,20]]];
+const CARDPACKS=[['Spesial',1000,[35,20,15,1,0.1]],['Diamond',5000,[40,30,20,5,0.5]],['Angel',10000,[50,35,25,10,1]]];
 const oddsText=o=>TIER.map((t,i)=>`${t} ${o[i]}%`).join(', ');
 function roll(o){let x=Math.random()*100,i=0;while(i<o.length-1&&x>=o[i])x-=o[i++];return i}
 function drawCard(g,o){const r=roll(o),m=Math.random()*GROUPS[g][1].length|0,id=`${g}_${m}_${r}`,dup=S.cards.includes(id);if(dup)S.coin+=30;else S.cards.push(id);return{g,m,r,id,dup}}
