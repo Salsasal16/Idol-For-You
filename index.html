@@ -72,6 +72,38 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b9d6}
 @media(prefers-reduced-motion:reduce){.flip{animation-name:muncul}}
 @keyframes muncul{from{opacity:0}to{opacity:1}}
 @media(orientation:portrait) and (max-width:700px){#reveal{inset:auto;top:0;left:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}}
+/* lihat kartu 3D */
+#view{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;color:#fff;background:radial-gradient(circle,#6a3486f5,#1b0b2cfc 75%)}
+#vwrap{container-type:size;width:100%;height:100%}
+#vbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqh;height:100%;padding:8px;text-align:center}
+#vstage{perspective:1100px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:2cqh 8cqw;border-radius:24px}
+#vstage:active{cursor:grabbing}
+#vcard{position:relative;width:min(70cqw,44cqh);aspect-ratio:2/3;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.vside{position:absolute;inset:0;border:5px solid #fff;border-radius:22px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;isolation:isolate}
+#vfront{display:flex;flex-direction:column;justify-content:flex-end;padding:12px;text-align:left;text-shadow:0 1px 5px #000;font-size:1.1rem}
+#vfront b,#vfront span{position:relative;z-index:2}
+#vback{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:1.2rem;text-shadow:0 2px 4px #0006;background:repeating-linear-gradient(45deg,#ff5fa2 0 14px,#ff7ab3 14px 28px)}
+#vback i{font-style:normal;font-size:3.5rem}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:1}
+/* kilau mengikuti putaran */
+.glare{background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),#fff9,#fff2 25%,transparent 55%);mix-blend-mode:soft-light}
+.foil{display:none;background:linear-gradient(115deg,transparent 20%,#ff4fd8 32%,#ffe75e 41%,#5effc3 50%,#5ec8ff 59%,#b77bff 68%,transparent 80%);background-size:250% 250%;background-position:var(--gx,50%) var(--gy,50%);mix-blend-mode:color-dodge;opacity:.35}
+.spark{display:none}
+.spark i{position:absolute;font-style:normal;color:#fff;text-shadow:0 0 6px #fff,0 0 12px #ffc933;animation:kelip 1.8s ease-in-out infinite}
+@keyframes kelip{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+#view.r1 .vside{border-color:#bfe6ff;box-shadow:0 0 18px #7fd0ff}
+#view.r2 .vside{border-color:#d9b8ff;box-shadow:0 0 24px #b77bff}
+#view.r3 .vside{border-color:#ffc933;box-shadow:0 0 28px #ffc933}
+#view.r4 .vside{border-color:#fff3b0;box-shadow:0 0 22px #fff,0 0 55px #ffc933}
+#view.r2 .foil,#view.r3 .foil,#view.r4 .foil,#view.ev .foil{display:block}
+#view.r3 .foil{opacity:.45}#view.r4 .foil{opacity:.6}
+#view.r3 .spark,#view.r4 .spark,#view.ev .spark{display:block}
+#view.r4 #vfront::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#fff8 50%,transparent 60%) 150% 0/300% 100%;animation:sapu 2.8s linear infinite}
+@keyframes sapu{to{background-position:-50% 0}}
+#view button:not(.main){color:var(--ink)}#vbox .row{justify-content:center;margin:0}#vbox p{margin:0;min-height:1.3em}
+@media(orientation:landscape) and (max-height:500px){#vcard{width:min(30cqw,40cqh)}#vbox{gap:1.5cqh}}
+@media(prefers-reduced-motion:reduce){.spark i{animation:none;opacity:.8}#view.r4 #vfront::after{display:none}}
+@media(orientation:portrait) and (max-width:700px){#view{inset:auto;top:0;left:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}}
 </style></head><body><main>
 <section id="login"><h1 class="title">Idol For You</h1><button class="main" id="signin">Masuk dengan Google</button><p id="lmsg" role="status"></p></section>
 <section id="setup" hidden><h2>Buat profilmu</h2><input id="uname" maxlength="20" placeholder="Username" aria-label="Username"><h3>Pilih 1 foto profil gratis</h3><div class="grid" id="sav"></div><h3>Pilih 1 wallpaper gratis</h3><div class="grid" id="swp"></div><p><button class="main" id="done">Lanjut</button> <span id="smsg" role="status"></span></p></section>
@@ -84,6 +116,12 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b9d6}
 <section id="settings" hidden><p>Khusus developer. Berlaku untuk semua pemain.</p><label>Nama game <input id="gname"></label><br><label>Warna <input type="color" id="gcolor"></label><br><label>Offset not (ms) <input type="number" id="goff"></label><div class="row"><select id="song" aria-label="Lagu"></select><label>BPM <input type="number" id="bpm"></label></div><h3>Gambar</h3><select id="art" aria-label="Pilih gambar"></select><input type="file" id="file" accept="image/*" aria-label="File gambar"></section>
 </main>
 <dialog id="reveal" aria-label="Kartu yang didapat"><div id="rwrap"><div id="rbox"><div id="rcards" aria-live="polite"></div><button class="main" id="rbtn">Lewati</button></div></div></dialog>
+<dialog id="view" aria-label="Detail kartu"><div id="vwrap"><div id="vbox">
+<div id="vstage" tabindex="0" aria-label="Geser atau pakai tombol panah untuk memutar kartu"><div id="vcard">
+<div class="vside" id="vfront"></div><div class="vside" id="vback"></div></div></div>
+<p id="vmsg" role="status"></p>
+<div class="row"><button id="vflip">Balik kartu</button><button class="main" id="veq"></button><button id="vclose">Tutup</button></div>
+</div></div></dialog>
 <div id="game" hidden><div id="stage"><div id="lanes"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="trail"></svg><div id="gems"></div><div id="hud"></div><div id="mid"></div><button id="quit">Keluar</button></div></div>
 <script>
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -113,6 +151,48 @@ function reveal(list,msg){
  d.onclose=()=>$('status').textContent=msg;
  $('status').textContent='';d.showModal();
 }
+// Lihat kartu secara utuh dan putar dengan geser jari/mouse
+const V={rx:0,ry:0,vx:0,vy:0,drag:null,to:null,raf:0};
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),turned=matchMedia('(orientation:portrait) and (max-width:700px)');
+function paint(){
+ const c=$('vcard').style,a=V.ry*Math.PI/180;
+ c.setProperty('--rx',V.rx+'deg');c.setProperty('--ry',V.ry+'deg');
+ c.setProperty('--gx',50+Math.sin(a)*70+'%');c.setProperty('--gy',40+V.rx*1.2+'%');
+}
+function spin(t){
+ if(!V.drag){
+  if(V.to!=null){V.ry+=(V.to-V.ry)*.15;V.rx*=.85;if(Math.abs(V.to-V.ry)<.3){V.ry=V.to;V.rx=0;V.to=null}}
+  else{V.ry+=V.vy;V.rx+=V.vx;V.vy*=.93;V.vx*=.9;V.rx*=.96;
+   if(!V.touched&&!calm.matches)V.ry=Math.sin(t/900)*18;}
+ }
+ V.rx=Math.max(-45,Math.min(45,V.rx));paint();V.raf=requestAnimationFrame(spin);
+}
+function showCard(id,key,g,title,sub,r){
+ const d=$('view'),f=$('vfront'),grad=`linear-gradient(145deg,${COL[g]??'#c4473a'},#ffc4e1)`;
+ d.className=r<0?'ev':'r'+r;
+ f.style.background=ART[key]?`url(${ART[key]}) center/contain no-repeat,${grad}`:grad;
+ const spark=el('div','fx spark');
+ [[12,10],[78,16],[60,34],[18,48],[84,58],[40,70],[10,80],[70,86]].forEach(([x,y],i)=>{const s=el('i','','✦');s.style.cssText=`left:${x}%;top:${y}%;font-size:${1+i%3*.4}rem;animation-delay:${i*.23}s`;spark.append(s)});
+ f.replaceChildren(el('div','fx foil'),el('div','fx glare'),spark,el('b','',title),el('span','',sub));
+ $('vback').replaceChildren(el('i','','💖'),el('b','',CFG.name),el('span','',title),el('span','',sub),el('div','fx foil'),el('div','fx glare'));
+ const label=()=>$('veq').textContent=team().includes(id)?'Lepas dari tim':'Pasang ke tim';
+ label();$('vmsg').textContent=`Geser kartu untuk memutar. Tim ${team().length}/3.`;
+ $('veq').onclick=()=>{const had=team().includes(id),full=!had&&team().length>=3;equip(id);label();
+  $('vmsg').textContent=full?'Tim penuh. Lepas satu kartu dulu.':`${had?'Dilepas.':'Dipasang.'} Tim ${team().length}/3.`;$('status').textContent=''};
+ Object.assign(V,{rx:0,ry:0,vx:0,vy:0,drag:null,to:null,touched:false});
+ d.showModal();cancelAnimationFrame(V.raf);V.raf=requestAnimationFrame(spin);
+}
+{const s=$('vstage');
+ s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);V.drag={x:e.clientX,y:e.clientY};V.vx=V.vy=0;V.to=null;V.touched=true};
+ s.onpointermove=e=>{if(!V.drag)return;let dx=e.clientX-V.drag.x,dy=e.clientY-V.drag.y;
+  if(turned.matches)[dx,dy]=[dy,-dx]; // layar diputar 90 derajat di HP tegak
+  V.drag={x:e.clientX,y:e.clientY};V.vy=dx*.5;V.vx=-dy*.3;V.ry+=V.vy;V.rx+=V.vx};
+ s.onpointerup=s.onpointercancel=()=>{V.drag=null;if(calm.matches)V.vx=V.vy=0};
+ s.onkeydown=e=>{const k={ArrowLeft:[0,-20],ArrowRight:[0,20],ArrowUp:[10,0],ArrowDown:[-10,0]}[e.key];if(!k)return;e.preventDefault();V.touched=true;V.to=null;V.rx+=k[0];V.ry+=k[1]};
+}
+$('vflip').onclick=()=>{V.touched=true;V.vx=V.vy=0;V.to=(Math.round((V.to??V.ry)/180)+1)*180};
+$('vclose').onclick=()=>$('view').close();
+$('view').onclose=()=>cancelAnimationFrame(V.raf);
 const WP=[],AV=[];GROUPS.forEach((g,i)=>{WP.push({id:''+i,n:g[0],g:i,key:'wp_'+i});g[1].forEach((n,m)=>AV.push({id:i+'_'+m,n,g:i,key:`av_${i}_${m}`}))});
 let S,ART={},CFG={name:'Idol For You',color:'#ff5fa2',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
 // 1. GANTI dengan firebaseConfig milikmu
@@ -178,7 +258,7 @@ function draw(){
  document.querySelector('main').style.setProperty('--wp',wp&&$('setup').hidden?bg(wp.key,wp.g):'radial-gradient(circle at 50% 0,var(--ac),#100b29 65%)');
  $('ava').style.backgroundImage=av?bg(av.key,av.g):'';$('who').textContent=S.name;$('dev').hidden=!dev;
  document.querySelectorAll('.wallet').forEach(w=>w.textContent=`${S.coin} koin, ${S.note} not`);
- $('tinfo').textContent=`Tim kartu ${team().length}/3. Ketuk kartu untuk memasang atau melepas. Bonus grup sendiri dua kali lipat.`;
+ $('tinfo').textContent=`Tim kartu ${team().length}/3. Ketuk kartu milikmu untuk melihat dan memasangnya. Bonus grup sendiri dua kali lipat.`;
  for(const id of ['sav','swp','avs','wps','event','groups','list','diff','money','packs'])$(id).replaceChildren();
  for(const[t,list,price]of[['av',AV,200],['wp',WP,300]])for(const x of list){
   tile('s'+t,x.key,x.g,x.n,S[t]===x.id?'Dipilih':'',S[t]===x.id,false,()=>{S[t]=x.id;draw()});
@@ -190,9 +270,9 @@ function draw(){
   const total=g[1].length*5,have=S.cards.filter(c=>c.startsWith(i+'_')).length;
   d.open=draw.open===i;d.append(el('summary','',`${g[0]} (${have}/${total})`),btn,el('p','','Peluang: '+oddsText(ODDS)),box);d.ontoggle=()=>{if(d.open)draw.open=i};$('groups').append(d);
   btn.onclick=()=>{if(!pay(100))return;const c=drawCard(i,ODDS);save();draw();reveal([c],`${g[1][c.m]} ${TIER[c.r]}${c.dup?' sudah ada, 30 koin kembali.':' masuk koleksi!'}`)};
-  g[1].forEach((n,m)=>TIER.forEach((r,t)=>{const id=`${i}_${m}_${t}`,own=S.cards.includes(id);tile(box.id,'c_'+id,i,n,`${r} +${BONUS[t]}%`,team().includes(id),!own,()=>{if(own)equip(id)})}));
+  g[1].forEach((n,m)=>TIER.forEach((r,t)=>{const id=`${i}_${m}_${t}`,own=S.cards.includes(id);tile(box.id,'c_'+id,i,n,`${r} +${BONUS[t]}%`,team().includes(id),!own,()=>{if(own)showCard(id,'c_'+id,i,n,`${r} +${BONUS[t]}%`,t)})}));
  });
- EVENT.forEach(([n,h],j)=>{const id='e_'+j,own=S.cards.includes(id);tile('event',id,9,n,own?(team().includes(id)?'Di tim':'+20% poin'):h+' koin',team().includes(id),false,()=>{if(own)equip(id);else if(pay(h)){S.cards.push(id);save();draw()}})});
+ EVENT.forEach(([n,h],j)=>{const id='e_'+j,own=S.cards.includes(id);tile('event',id,9,n,own?(team().includes(id)?'Di tim':'+20% poin'):h+' koin',team().includes(id),false,()=>{if(own)showCard(id,id,9,n,'Kartu event, +20% poin',-1);else if(pay(h)){S.cards.push(id);save();draw()}})});
  const pay1=el('button','main','Bayar lewat Saweria');pay1.onclick=topUp;$('money').append(pay1);
  for(const[n,price,o]of CARDPACKS){const r=el('div','row'),b=el('button','main',`Pack ${n}, ${price} koin`);b.onclick=()=>openPack(price,o);r.append(b,el('small','',oddsText(o)));$('packs').append(r)}
  DIFF.forEach((d,i)=>{const b=el('button',i==diff?'on':'',`${d.n}, ${d.k.length} lajur`);b.onclick=()=>{diff=i;draw()};$('diff').append(b)});
