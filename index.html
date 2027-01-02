@@ -1,376 +1,1217 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Panggung Irama</title>
-<meta name="claude:search" content="Game irama dengan login, pilihan foto profil dan wallpaper, koleksi kartu per grup, shop, not musik, serta tiga tingkat kesulitan dengan not tahan dan not berbelok. Bergaya panggung konser.">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Idol For You</title>
+  <meta name="description" content="Game irama konser pastel Idol For You — koleksi kartu idol, toko pack, dan panggung musik dengan UI/UX ramah Figma." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS (Selaras dengan Figma Variables / Tokens Studio)
+       Edit nilai di bawah untuk mengganti tema seluruh aplikasi.
+       ===================================================================== */
+    :root {
+      --ify-accent: #ff5fa2;
+      --ify-bg: #fff1f8;
+      --ify-bg-alt: #d9ecff;
+      --ify-surface: #ffffff;
+      --ify-border: #ffd3e8;
+      --ify-ink: #4b2667;
+      --ify-ink-muted: #7d5b97;
+      --ify-gold: #ffc933;
+      --ify-stage-top: #cfe8ff;
+      --ify-stage-mid: #ffd9ee;
+      --ify-stage-bot: #fff3c4;
+      --ify-radius-card: 18px;
+      --ify-radius-panel: 22px;
+      --ify-radius-btn: 999px;
+      --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+      --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      color-scheme: light;
+    }
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
-<style>
-:root{box-sizing:border-box;color-scheme:dark;--bg:#100b29;--panel:#251c5c;--ink:#f4f1ff;--ac:#7047eb;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:inherit}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
-main{min-height:100%;padding:16px;background:linear-gradient(#100b2999,#100b29cc),var(--wp,radial-gradient(circle at 50% 0,var(--ac),#100b29 65%)) center/cover}
-main>section{max-width:760px;margin:auto}
-button,input,select{font:inherit;color:inherit;background:var(--panel);border:2px solid transparent;border-radius:12px;padding:9px 12px;max-width:100%}
-button{cursor:pointer;font-weight:700}.main,.on{background:var(--ac);color:#fff}.on{border-color:#fff}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
-.card{aspect-ratio:2/3;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;background-size:cover;background-position:center;text-align:left;text-shadow:0 1px 4px #000}
-.lock{filter:grayscale(1) brightness(.5)}
-#login{text-align:center;padding-top:15vh}h1{font-size:2.4rem;margin:8px 0}
-#top{display:flex;gap:10px;align-items:center}
-#ava{width:60px;height:60px;border-radius:50%;border:3px solid #fff;background:var(--ac) center/cover}
-#menu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28vh}#menu button{min-height:90px;font-size:1.1rem}
-summary{font-size:1.2rem;font-weight:800;padding:10px 0;cursor:pointer}
-#game{position:fixed;inset:0;z-index:2;background:linear-gradient(#08061a,#2b1a6e);user-select:none;touch-action:none}
-#stage{position:relative;height:100%;max-width:720px;margin:auto;overflow:hidden}
-.lane{position:absolute;top:0;bottom:0;border-right:1px solid #fff2;touch-action:none}.lane.hit{background:linear-gradient(transparent,#fff3)}
-.ring{position:absolute;top:85%;left:8%;width:84%;height:26px;margin-top:-13px;border:3px solid #fff8;border-radius:50%}
-svg,.gem{position:absolute;pointer-events:none}svg{inset:0;width:100%;height:100%}
-.gem{width:54px;height:34px;margin:-17px 0 0 -27px;filter:drop-shadow(0 0 8px var(--c))}
-.gem::before,.gem::after{content:"";position:absolute;inset:0;clip-path:polygon(18% 0,82% 0,100% 50%,82% 100%,18% 100%,0 50%);background:linear-gradient(#fff,var(--c) 70%)}
-.gem::after{inset:9px 14px;background:#fff}
-#hud{position:absolute;top:10px;left:12px;font-weight:800;font-size:1.6rem;pointer-events:none}
-#quit{position:absolute;top:10px;right:10px;z-index:3}
-#mid{position:absolute;top:30%;width:100%;text-align:center;font-size:2rem;font-weight:800;pointer-events:none;white-space:pre-line}
-[hidden]{display:none!important}
-@media(orientation:portrait) and (max-width:700px){main,#game{position:fixed;inset:auto;top:0;left:100vw;width:100dvh;height:100dvw;min-height:0;overflow:auto;transform-origin:0 0;transform:rotate(90deg)}#menu{margin-top:14vh}#login{padding-top:4vh}}
-/* tema pastel */
-:root{color-scheme:light;--bg:#fff1f8;--panel:#fff;--ink:#4b2667;--ac:#ff5fa2}
-body{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
-main{background:linear-gradient(#fff4fa99,#f1f6ffcc),var(--wp,linear-gradient(#ffd6ec,#d9ecff)) center/cover}
-h1{font-size:3rem;color:var(--ac);text-shadow:3px 3px 0 #fff,6px 6px 0 #ffd75e}h2,h3,summary,#head{color:var(--ink)}
-button,input,select{border:3px solid #ffd3e8;border-radius:999px;box-shadow:0 4px 0 #f3b9d6}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b9d6}
-.main,.on{background:var(--ac);color:#fff;border-color:#fff}
-.card{border:4px solid #fff;border-radius:18px;color:#fff}.card.on{border-color:#ffc933;box-shadow:0 0 0 3px #ffc933}.card.lock{filter:grayscale(.7) brightness(.8)}
-#login::before{content:"🎀 🎤 🎀";font-size:3rem;display:block;animation:bob 2s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-10px)}}@media(prefers-reduced-motion:reduce){#login::before{animation:none}}
-#top,#sub,details{background:#ffffffe6;border-radius:24px;padding:8px 12px;margin-bottom:10px}
-#menu button{border-radius:28px;font-size:1.2rem}#menu button::before{display:block;font-size:2.4rem}
-#menu [data-go=cards]::before{content:"💖"}#menu [data-go=shop]::before{content:"🛍️"}#menu [data-go=play]::before{content:"🎵"}
-#list button{width:100%;border-radius:22px;text-align:left}#list button::before{content:"🎧 "}
-#game{background:linear-gradient(#cfe8ff,#ffd9ee 70%,#fff3c4)}.lane{border-color:#fff}.lane:nth-child(odd){background:#ffffff40}.lane.hit{background:linear-gradient(transparent,#fff)}
-.ring{border:4px solid #fff;background:#ff5fa244}#mid{color:#ff3d8f;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff}
-#status:not(:empty){background:#fff;border-radius:16px;padding:8px 12px;max-width:760px;margin:8px auto}
-/* animasi buka kartu */
-#reveal{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;color:#fff;background:radial-gradient(circle,#7b3f8cf2,#251038fa 75%)}
-#rwrap{container-type:size;width:100%;height:100%}
-#rbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5cqh;height:100%;padding:8px}
-#rcards{display:flex;justify-content:center;gap:1.5cqw;width:100%;perspective:900px}
-.flip{position:relative;width:min(17cqw,40cqh);aspect-ratio:2/3;transform-style:preserve-3d;animation:buka .8s cubic-bezier(.2,.8,.3,1.15) var(--d) both}
-#rcards.one .flip{width:min(40cqw,44cqh)}
-.flip>div{position:absolute;inset:0;border:4px solid #fff;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.face{display:flex;flex-direction:column;justify-content:flex-end;padding:8px;background-size:cover;background-position:center;text-shadow:0 1px 4px #000;font-size:clamp(.7rem,2cqw,1rem)}
-.back{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-size:min(7cqw,16cqh);background:repeating-linear-gradient(45deg,#ff5fa2 0 12px,#ff7ab3 12px 24px)}
-.flip.r3>.face{border-color:#ffc933;box-shadow:0 0 22px #ffc933}
-.flip.r4>.face{border-color:#fff;box-shadow:0 0 18px #fff}
-@keyframes buka{0%{visibility:hidden;transform:translateY(30cqh) rotateY(180deg) scale(.5)}1%{visibility:visible}45%{transform:translateY(0) rotateY(180deg) scale(1.08)}100%{visibility:visible;transform:none}}
-#rcards.skip .flip{animation:none}
-@media(prefers-reduced-motion:reduce){.flip{animation-name:muncul}}
-@keyframes muncul{from{opacity:0}to{opacity:1}}
-@media(orientation:portrait) and (max-width:700px){#reveal{inset:auto;top:0;left:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}}
-/* lihat kartu 3D */
-#view{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;color:#fff;background:radial-gradient(circle,#6a3486f5,#1b0b2cfc 75%)}
-#vwrap{container-type:size;width:100%;height:100%}
-#vbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqh;height:100%;padding:8px;text-align:center}
-#vstage{perspective:1100px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:2cqh 8cqw;border-radius:24px}
-#vstage:active{cursor:grabbing}
-#vcard{position:relative;width:min(70cqw,44cqh);aspect-ratio:2/3;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
-.vside{position:absolute;inset:0;border:5px solid #fff;border-radius:22px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;isolation:isolate}
-#vfront{display:flex;flex-direction:column;justify-content:flex-end;padding:12px;text-align:left;text-shadow:0 1px 5px #000;font-size:1.1rem}
-#vfront b,#vfront span{position:relative;z-index:2}
-#vback{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:1.2rem;text-shadow:0 2px 4px #0006;background:repeating-linear-gradient(45deg,#ff5fa2 0 14px,#ff7ab3 14px 28px)}
-#vback i{font-style:normal;font-size:3.5rem}
-.fx{position:absolute;inset:0;pointer-events:none;z-index:1}
-/* kilau mengikuti putaran */
-.glare{background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),#fff9,#fff2 25%,transparent 55%);mix-blend-mode:soft-light}
-.foil{display:none;background:linear-gradient(115deg,transparent 20%,#ff4fd8 32%,#ffe75e 41%,#5effc3 50%,#5ec8ff 59%,#b77bff 68%,transparent 80%);background-size:250% 250%;background-position:var(--gx,50%) var(--gy,50%);mix-blend-mode:color-dodge;opacity:.35}
-.spark{display:none}
-.spark i{position:absolute;font-style:normal;color:#fff;text-shadow:0 0 6px #fff,0 0 12px #ffc933;animation:kelip 1.8s ease-in-out infinite}
-@keyframes kelip{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
-#view.r1 .vside{border-color:#bfe6ff;box-shadow:0 0 18px #7fd0ff}
-#view.r2 .vside{border-color:#d9b8ff;box-shadow:0 0 24px #b77bff}
-#view.r3 .vside{border-color:#ffc933;box-shadow:0 0 28px #ffc933}
-#view.r4 .vside{border-color:#fff;box-shadow:0 0 16px #fff9}
-#view.r2 .foil,#view.r3 .foil,#view.ev .foil{display:block}
-#view.r3 .foil{opacity:.45}
-/* SSR: hanya kilau, warna asli kartu tetap */
-#view.r4 .glare{display:none}#view.r4 .spark i{text-shadow:0 0 6px #fff}
-#view.r3 .spark,#view.r4 .spark,#view.ev .spark{display:block}
-#view.r4 #vfront::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 44%,#fff6 50%,transparent 56%) 150% 0/300% 100%;animation:sapu 2.8s linear infinite}
-@keyframes sapu{to{background-position:-50% 0}}
-#view button:not(.main){color:var(--ink)}#vbox .row{justify-content:center;margin:0}#vbox p{margin:0;min-height:1.3em}
-@media(orientation:landscape) and (max-height:500px){#vcard{width:min(30cqw,40cqh)}#vbox{gap:1.5cqh}}
-@media(prefers-reduced-motion:reduce){.spark i{animation:none;opacity:.8}#view.r4 #vfront::after{display:none}}
-@media(orientation:portrait) and (max-width:700px){#view{inset:auto;top:0;left:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}}
-</style></head><body><main>
-<section id="login"><h1 class="title">Idol For You</h1><button class="main" id="signin">Masuk dengan Google</button><p id="lmsg" role="status"></p></section>
-<section id="setup" hidden><h2>Buat profilmu</h2><input id="uname" maxlength="20" placeholder="Username" aria-label="Username"><h3>Pilih 1 foto profil gratis</h3><div class="grid" id="sav"></div><h3>Pilih 1 wallpaper gratis</h3><div class="grid" id="swp"></div><p><button class="main" id="done">Lanjut</button> <span id="smsg" role="status"></span></p></section>
-<section id="home" hidden><div id="top"><div id="ava"></div><div><b id="who"></b><br><span class="wallet"></span></div><span style="flex:1"></span><button id="dev" hidden>Pengaturan</button></div><div id="menu"><button data-go="cards">Koleksi kartu</button><button data-go="shop">Shop</button><button class="main" data-go="play">Mainkan</button></div></section>
-<div id="sub" class="row" hidden><button data-go="home">Kembali</button><b id="head"></b><span class="wallet"></span></div>
-<p id="status" role="status"></p>
-<section id="cards" hidden><p id="tinfo"></p><div id="groups"></div></section>
-<section id="shop" hidden><h3>Isi koin via Saweria</h3><p>1 koin = Rp1. Koin masuk otomatis sejumlah yang dibayar.</p><div class="row" id="money"></div><h3>Pack kartu (5 kartu)</h3><p>Kartu kembar diganti 30 koin.</p><div id="packs"></div><div class="grid" id="got"></div><h3>Not musik</h3><p>1 not musik untuk sekali main. Tiap hari diisi sampai minimal 5.</p><button id="buynote">Beli 5 not (100 koin)</button><h3>Kartu spesial event</h3><div class="grid" id="event"></div><h3>Foto profil (200 koin)</h3><div class="grid" id="avs"></div><h3>Wallpaper (300 koin)</h3><div class="grid" id="wps"></div></section>
-<section id="play" hidden><div class="row" id="diff"></div><div id="list"></div></section>
-<section id="settings" hidden><p>Khusus developer. Berlaku untuk semua pemain.</p><label>Nama game <input id="gname"></label><br><label>Warna <input type="color" id="gcolor"></label><br><label>Offset not (ms) <input type="number" id="goff"></label><div class="row"><select id="song" aria-label="Lagu"></select><label>BPM <input type="number" id="bpm"></label></div><h3>Gambar</h3><select id="art" aria-label="Pilih gambar"></select><input type="file" id="file" accept="image/*" aria-label="File gambar"></section>
-</main>
-<dialog id="reveal" aria-label="Kartu yang didapat"><div id="rwrap"><div id="rbox"><div id="rcards" aria-live="polite"></div><button class="main" id="rbtn">Lewati</button></div></div></dialog>
-<dialog id="view" aria-label="Detail kartu"><div id="vwrap"><div id="vbox">
-<div id="vstage" tabindex="0" aria-label="Geser atau pakai tombol panah untuk memutar kartu"><div id="vcard">
-<div class="vside" id="vfront"></div><div class="vside" id="vback"></div></div></div>
-<p id="vmsg" role="status"></p>
-<div class="row"><button id="vflip">Balik kartu</button><button class="main" id="veq"></button><button id="vclose">Tutup</button></div>
-</div></div></dialog>
-<div id="game" hidden><div id="stage"><div id="lanes"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="trail"></svg><div id="gems"></div><div id="hud"></div><div id="mid"></div><button id="quit">Keluar</button></div></div>
-<script>
-const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const GROUPS=[['FELIZZ',['Chari','Jaoying','Chelsea','Pream','Acare','Sangt'],['See Through','SLAY','Friend List','Cat Me If You Can']],['NamtanFilm',['Namtan','Film','NamtanFilm'],['Pluto',"A Princess' Tale",'Favorite Toxic']],['MilkLove',['Milk','Love','MilkLove'],['Tilt','Shot-Feel','My Only Champion','Cross the Line']],['EmiBonnie',['Emi','Bonnie','EmiBonnie'],['Fall For You','Red Kiss',"Kissin' Out of Dream",'Moonkey']],['T-POP',['GALCHANIE'],['Baby Tee']]];
-const COL=['#ff5fa2','#38bdf8','#ffaa2b','#4ccf8a','#a879ff'],TIER=['B','A','S','SS','SSR'],BONUS=[5,8,12,16,20],EVENT=[['Tahun Baru',400],['Bintang Pesta',600],['Kembang Api',800]];
-const SONGS=GROUPS.flatMap((g,i)=>g[2].map(n=>({n,g:i}))).map((s,i)=>({...s,bpm:[104,112,120,128][i%4]}));
-const DIFF=[{n:'Mudah',k:'dfjk',step:1,speed:.5},{n:'Sedang',k:'df jk',step:.75,speed:.65},{n:'Sulit',k:'sdfjkl',step:.5,speed:.75}];
-// GANTI dengan link Saweria milikmu. 1 koin = Rp1
-// peluang (%) untuk tingkat B, A, S, SS, SSR
-const ODDS=[5,1,0.5,0.1,0.05];
-const CARDPACKS=[['Spesial',1,[8,3,0.7,0.2,0.08]],['Diamond',5,[10,5,1,0.5,0.1]],['Angel',10,[15,10,5,0.9,0.5]]];
-const oddsText=o=>TIER.map((t,i)=>`${t} ${o[i]}%`).join(', ');
-function roll(o){let x=Math.random()*100,i=0;while(i<o.length-1&&x>=o[i])x-=o[i++];return i}
-function drawCard(g,o){const r=roll(o),m=Math.random()*GROUPS[g][1].length|0,id=`${g}_${m}_${r}`,dup=S.cards.includes(id);if(dup)S.coin+=10;else S.cards.push(id);return{g,m,r,id,dup}}
-// Memunculkan kartu satu per satu. msg ditampilkan setelah animasi ditutup.
-function reveal(list,msg){
- const box=$('rcards'),btn=$('rbtn'),d=$('reveal');
- box.replaceChildren();box.className=list.length==1?'one':'';btn.textContent='Lewati';
- list.forEach((c,i)=>{
-  const w=el('div','flip r'+c.r),f=el('div','face');w.style.setProperty('--d',i*.7+'s');
-  f.style.backgroundImage=bg('c_'+c.id,c.g);
-  f.append(el('b','',GROUPS[c.g][1][c.m]),el('span','',TIER[c.r]+(c.dup?', kembar':', baru')));
-  w.append(f,el('div','back','💖'));box.append(w);
- });
- box.lastChild.onanimationend=()=>btn.textContent='Selesai';
- btn.onclick=()=>{if(btn.textContent=='Lewati'){box.className+=' skip';btn.textContent='Selesai'}else d.close()};
- d.onclose=()=>$('status').textContent=msg;
- $('status').textContent='';d.showModal();
-}
-// Lihat kartu secara utuh dan putar dengan geser jari/mouse
-const V={rx:0,ry:0,vx:0,vy:0,drag:null,to:null,raf:0};
-const calm=matchMedia('(prefers-reduced-motion:reduce)'),turned=matchMedia('(orientation:portrait) and (max-width:700px)');
-function paint(){
- const c=$('vcard').style,a=V.ry*Math.PI/180;
- c.setProperty('--rx',V.rx+'deg');c.setProperty('--ry',V.ry+'deg');
- c.setProperty('--gx',50+Math.sin(a)*70+'%');c.setProperty('--gy',40+V.rx*1.2+'%');
-}
-function spin(t){
- if(!V.drag){
-  if(V.to!=null){V.ry+=(V.to-V.ry)*.15;V.rx*=.85;if(Math.abs(V.to-V.ry)<.3){V.ry=V.to;V.rx=0;V.to=null}}
-  else{V.ry+=V.vy;V.rx+=V.vx;V.vy*=.93;V.vx*=.9;V.rx*=.96;
-   if(!V.touched&&!calm.matches)V.ry=Math.sin(t/900)*18;}
- }
- V.rx=Math.max(-45,Math.min(45,V.rx));paint();V.raf=requestAnimationFrame(spin);
-}
-function showCard(id,key,g,title,sub,r){
- const d=$('view'),f=$('vfront'),grad=`linear-gradient(145deg,${COL[g]??'#c4473a'},#ffc4e1)`;
- d.className=r<0?'ev':'r'+r;
- f.style.background=ART[key]?`url(${ART[key]}) center/contain no-repeat,${grad}`:grad;
- const spark=el('div','fx spark');
- [[12,10],[78,16],[60,34],[18,48],[84,58],[40,70],[10,80],[70,86]].forEach(([x,y],i)=>{const s=el('i','','✦');s.style.cssText=`left:${x}%;top:${y}%;font-size:${1+i%3*.4}rem;animation-delay:${i*.23}s`;spark.append(s)});
- f.replaceChildren(el('div','fx foil'),el('div','fx glare'),spark,el('b','',title),el('span','',sub));
- $('vback').replaceChildren(el('i','','💖'),el('b','',CFG.name),el('span','',title),el('span','',sub),el('div','fx foil'),el('div','fx glare'));
- const label=()=>$('veq').textContent=team().includes(id)?'Lepas dari tim':'Pasang ke tim';
- label();$('vmsg').textContent=`Geser kartu untuk memutar. Tim ${team().length}/3.`;
- $('veq').onclick=()=>{const had=team().includes(id),full=!had&&team().length>=3;equip(id);label();
-  $('vmsg').textContent=full?'Tim penuh. Lepas satu kartu dulu.':`${had?'Dilepas.':'Dipasang.'} Tim ${team().length}/3.`;$('status').textContent=''};
- Object.assign(V,{rx:0,ry:0,vx:0,vy:0,drag:null,to:null,touched:false});
- d.showModal();cancelAnimationFrame(V.raf);V.raf=requestAnimationFrame(spin);
-}
-{const s=$('vstage');
- s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);V.drag={x:e.clientX,y:e.clientY};V.vx=V.vy=0;V.to=null;V.touched=true};
- s.onpointermove=e=>{if(!V.drag)return;let dx=e.clientX-V.drag.x,dy=e.clientY-V.drag.y;
-  if(turned.matches)[dx,dy]=[dy,-dx]; // layar diputar 90 derajat di HP tegak
-  V.drag={x:e.clientX,y:e.clientY};V.vy=dx*.5;V.vx=-dy*.3;V.ry+=V.vy;V.rx+=V.vx};
- s.onpointerup=s.onpointercancel=()=>{V.drag=null;if(calm.matches)V.vx=V.vy=0};
- s.onkeydown=e=>{const k={ArrowLeft:[0,-20],ArrowRight:[0,20],ArrowUp:[10,0],ArrowDown:[-10,0]}[e.key];if(!k)return;e.preventDefault();V.touched=true;V.to=null;V.rx+=k[0];V.ry+=k[1]};
-}
-$('vflip').onclick=()=>{V.touched=true;V.vx=V.vy=0;V.to=(Math.round((V.to??V.ry)/180)+1)*180};
-$('vclose').onclick=()=>$('view').close();
-$('view').onclose=()=>cancelAnimationFrame(V.raf);
-const WP=[],AV=[];GROUPS.forEach((g,i)=>{WP.push({id:''+i,n:g[0],g:i,key:'wp_'+i});g[1].forEach((n,m)=>AV.push({id:i+'_'+m,n,g:i,key:`av_${i}_${m}`}))});
-let S,ART={},CFG={name:'Idol For You',color:'#ff5fa2',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
-// 1. GANTI dengan firebaseConfig milikmu
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyB1andmYWyFkxxBkN2OJIXaJ-J4fFfjYDA",
-  authDomain: "idol-for-you.firebaseapp.com",
-  projectId: "idol-for-you",
-  storageBucket: "idol-for-you.firebasestorage.app",
-  messagingSenderId: "653792270671",
-  appId: "1:653792270671:web:a9c5aadbccbe3bdfcd4d3a",
-  measurementId: "G-0T5WVV20CS"
-};
-// 2. GANTI dengan email Google developer (sama dengan yang di Rules)
-const DEV_EMAIL="kim.hyunsa01@gmail.com";
-firebase.initializeApp(firebaseConfig);
-async function signIn(){
- const r=await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
- return{db:firebase.firestore(),uid:r.user.uid,name:(r.user.displayName||'').slice(0,20),dev:r.user.email===DEV_EMAIL};
-}
-//LOGIN_END
-function fresh(o){
- const s={v:4,name:'',coin:300,note:10,day:'',use:'0_0_0',av:'',wp:'',own:{av:[],wp:[]},cards:GROUPS.map((g,i)=>i+'_0_0')};
- if(!o)return s;
- if(o.v==4)return o;
- for(const k of ['coin','av','wp','own'])if(o[k]!=null)s[k]=o[k];
- if(o.ver==3)o.groups.forEach((g,i)=>g.c.forEach((c,j)=>{if(c.own)s.cards.push(g.ev?'e_'+j:`${i}_${j/5|0}_${j%5}`)}));
- return s;
-}
-function save(){
- const v=JSON.stringify(S);
- queue=queue.then(()=>db.doc(`data/users/${uid}/save`).set({k:'save',v})).then(()=>$('status').textContent='Tersimpan di database.').catch(()=>$('status').textContent='Gagal menyimpan. Periksa koneksi.');
-}
-$('signin').onclick=async()=>{
- $('signin').disabled=true;$('lmsg').textContent='Memuat...';
- try{
-  const r=await signIn();db=r.db;uid=r.uid;dev=r.dev;
-  const q=await db.collection('data/users/'+uid).get();let old;q.docs.forEach(d=>{const x=d.data();if(x.k=='save')old=JSON.parse(x.v)});
-  if(!old&&q.metadata?.fromCache)throw 0;
-  try{(await db.collection('art').get()).docs.forEach(d=>{const x=d.data();if(x.k=='config')CFG={...CFG,...JSON.parse(x.v)};else ART[x.k]=x.v})}catch(e){}
-  S=fresh(old);S.name=S.name||r.name||'';
-  const day=new Date().toDateString();if(S.day!=day){S.day=day;S.note=Math.max(S.note,5)}
-  $('lmsg').textContent='';go(S.av&&S.wp!==''&&S.name?'home':'setup');if(S.av&&S.name)save();watchWallet();
- }catch(e){$('signin').disabled=false;$('lmsg').textContent='Belum bisa masuk. Periksa koneksi atau pengaturan login.'}
-};
-function go(p){
- for(const x of ['login','setup','home','cards','shop','play','settings'])$(x).hidden=x!=p;
- $('sub').hidden=['login','setup','home'].includes(p);$('head').textContent={cards:'Koleksi kartu',shop:'Shop',play:'Mainkan',settings:'Pengaturan'}[p]||'';
- $('status').textContent='';draw();document.querySelector('main').scrollTop=0;scrollTo(0,0);
-}
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-$('dev').onclick=()=>{if(dev)go('settings')};
-const bg=(key,g)=>ART[key]?`url(${ART[key]})`:`linear-gradient(145deg,${COL[g]??'#c4473a'},#ffc4e1)`;
-function tile(box,key,g,title,sub,on,lock,fn){const b=el('button','card'+(on?' on':'')+(lock?' lock':''));b.style.backgroundImage=bg(key,g);if(key.startsWith('wp'))b.style.aspectRatio='16/9';b.append(el('b','',title),el('span','',sub));b.onclick=fn;$(box).append(b)}
-const team=()=>S.team||(S.team=[S.use]);
-const bonus=g=>team().reduce((a,id)=>{const c=id.split('_');return a+(c[0]=='e'?20:BONUS[c[2]]*(+c[0]==g?2:1))},0);
-function equip(id){const t=team(),i=t.indexOf(id);if(i>=0)t.splice(i,1);else if(t.length<3)t.push(id);else{$('status').textContent='Tim penuh. Lepas satu kartu dulu.';return}save();draw();$('status').textContent=`Tim ${t.length}/3 kartu.`}
-function pay(cost){if(S.coin<cost){$('status').textContent='Koin kurang.';return false}S.coin-=cost;return true}
-function draw(){
- document.documentElement.style.setProperty('--ac',CFG.color);document.title=CFG.name;document.querySelector('.title').textContent=CFG.name;
- if(!S)return;
- const av=AV.find(x=>x.id===S.av),wp=WP.find(x=>x.id===S.wp);
- document.querySelector('main').style.setProperty('--wp',wp&&$('setup').hidden?bg(wp.key,wp.g):'radial-gradient(circle at 50% 0,var(--ac),#100b29 65%)');
- $('ava').style.backgroundImage=av?bg(av.key,av.g):'';$('who').textContent=S.name;$('dev').hidden=!dev;
- document.querySelectorAll('.wallet').forEach(w=>w.textContent=`${S.coin} koin, ${S.note} not`);
- $('tinfo').textContent=`Tim kartu ${team().length}/3. Ketuk kartu milikmu untuk melihat dan memasangnya. Bonus grup sendiri dua kali lipat.`;
- for(const id of ['sav','swp','avs','wps','event','groups','list','diff','money','packs'])$(id).replaceChildren();
- for(const[t,list,price]of[['av',AV,200],['wp',WP,300]])for(const x of list){
-  tile('s'+t,x.key,x.g,x.n,S[t]===x.id?'Dipilih':'',S[t]===x.id,false,()=>{S[t]=x.id;draw()});
-  const own=S.own[t].includes(x.id);
-  tile(t+'s',x.key,x.g,x.n,S[t]===x.id?'Dipakai':own?'Dimiliki':price+' koin',S[t]===x.id,!own,()=>{if(!own){if(!pay(price))return;S.own[t].push(x.id)}S[t]=x.id;save();draw()});
- }
- GROUPS.forEach((g,i)=>{
-  const d=el('details'),box=el('div','grid'),btn=el('button','main','Buka kartu (100 koin)');box.id='g'+i;
-  const total=g[1].length*5,have=S.cards.filter(c=>c.startsWith(i+'_')).length;
-  d.open=draw.open===i;d.append(el('summary','',`${g[0]} (${have}/${total})`),btn,el('p','','Peluang: '+oddsText(ODDS)),box);d.ontoggle=()=>{if(d.open)draw.open=i};$('groups').append(d);
-  btn.onclick=()=>{if(!pay(100))return;const c=drawCard(i,ODDS);save();draw();reveal([c],`${g[1][c.m]} ${TIER[c.r]}${c.dup?' sudah ada, 30 koin kembali.':' masuk koleksi!'}`)};
-  g[1].forEach((n,m)=>TIER.forEach((r,t)=>{const id=`${i}_${m}_${t}`,own=S.cards.includes(id);tile(box.id,'c_'+id,i,n,`${r} +${BONUS[t]}%`,team().includes(id),!own,()=>{if(own)showCard(id,'c_'+id,i,n,`${r} +${BONUS[t]}%`,t)})}));
- });
- EVENT.forEach(([n,h],j)=>{const id='e_'+j,own=S.cards.includes(id);tile('event',id,9,n,own?(team().includes(id)?'Di tim':'+20% poin'):h+' koin',team().includes(id),false,()=>{if(own)showCard(id,id,9,n,'Kartu event, +20% poin',-1);else if(pay(h)){S.cards.push(id);save();draw()}})});
- const pay1=el('button','main','Bayar lewat Saweria');pay1.onclick=topUp;$('money').append(pay1);
- for(const[n,price,o]of CARDPACKS){const r=el('div','row'),b=el('button','main',`Pack ${n}, ${price} koin`);b.onclick=()=>openPack(price,o);r.append(b,el('small','',oddsText(o)));$('packs').append(r)}
- DIFF.forEach((d,i)=>{const b=el('button',i==diff?'on':'',`${d.n}, ${d.k.length} lajur`);b.onclick=()=>{diff=i;draw()};$('diff').append(b)});
- SONGS.forEach(s=>{const b=el('button','',`${s.n} (${GROUPS[s.g][0]}), bonus kartu +${bonus(s.g)}%`),r=el('div','row');b.onclick=()=>start(s);r.append(b);$('list').append(r)});
-}
-$('done').onclick=()=>{const n=$('uname').value.trim()||S.name;if(!n||!S.av||S.wp===''){$('smsg').textContent='Isi username, pilih foto, dan pilih wallpaper dulu.';return}S.name=n;for(const t of ['av','wp'])if(!S.own[t].includes(S[t]))S.own[t].push(S[t]);save();go('home')};
-$('buynote').onclick=()=>{if(pay(100)){S.note+=5;save();draw()}};
-function openPack(price,o){
- if(!pay(price)){$('got').replaceChildren();return}
- $('got').replaceChildren();
- const got=Array.from({length:5},()=>drawCard(Math.random()*GROUPS.length|0,o));
- save();draw();
- for(const c of got)tile('got','c_'+c.id,c.g,GROUPS[c.g][1][c.m],c.dup?`${TIER[c.r]}, kembar +30`:TIER[c.r],false,false,null);
- reveal(got,'Pack dibuka! Lihat 5 kartumu di bawah.');
-}
-// Pembayaran Saweria: server menulis total pembelian ke wallet/{uid}
-function topUp(){
- if(SAWERIA.includes('USERNAME_KAMU')){$('status').textContent='Pembayaran belum aktif.';return}
- const code='ID:'+uid;navigator.clipboard?.writeText(code).catch(()=>{});
- open(SAWERIA,'_blank','noopener');
- $('status').textContent=`Tempel kode ini di kolom pesan Saweria: ${code}`;
-}
-let stopWallet;
-function watchWallet(){
- stopWallet?.();
- stopWallet=db.doc('wallet/'+uid).onSnapshot(d=>{
-  if(!d.exists||d.metadata.fromCache)return;
-  const total=d.data().total||0,n=total-(S.paid||0);
-  if(n>0){S.coin+=n;S.paid=total;save();draw();$('status').textContent=`Pembayaran terverifikasi, +${n} koin!`}
- });
-}
-// Pengaturan developer
-$('song').append(...SONGS.map((s,i)=>new Option(s.n,i)));
-$('art').append(...[...AV.map(x=>new Option('Foto '+x.n,x.key)),...WP.map(x=>new Option('Wallpaper '+x.n,x.key)),...GROUPS.flatMap((g,i)=>g[1].flatMap((n,m)=>TIER.map((r,t)=>new Option(`Kartu ${n} ${r}`,`c_${i}_${m}_${t}`)))),...EVENT.map((e,j)=>new Option('Event '+e[0],'e_'+j))]);
-const share=(k,v)=>db.doc('art/'+k).set({k,v}).then(()=>$('status').textContent='Disimpan untuk semua pemain.').catch(()=>$('status').textContent='Ditolak. Periksa hak akses developer.');
-function fill(){const s=SONGS[$('song').value];$('gname').value=CFG.name;$('gcolor').value=CFG.color;$('goff').value=CFG.off;$('bpm').value=CFG.bpms[s.n]||s.bpm}
-$('dev').addEventListener('click',fill);$('song').onchange=fill;
-for(const id of ['gname','gcolor','goff','bpm'])$(id).onchange=()=>{if(!dev)return;CFG.name=$('gname').value||'Panggung Irama';CFG.color=$('gcolor').value;CFG.off=+$('goff').value||0;CFG.bpms[SONGS[$('song').value].n]=Math.min(220,Math.max(60,+$('bpm').value||120));share('config',JSON.stringify(CFG));draw()};
-$('file').onchange=()=>{const f=$('file').files[0];if(!f||!dev)return;const im=new Image(),k=$('art').value;
- im.onload=()=>{const wide=k.startsWith('wp'),c=el('canvas');c.width=wide?720:320;c.height=wide?405:k.startsWith('av')?320:480;const z=Math.max(c.width/im.width,c.height/im.height);c.getContext('2d').drawImage(im,(c.width-im.width*z)/2,(c.height-im.height*z)/2,im.width*z,im.height*z);ART[k]=c.toDataURL('image/jpeg',.7);share(k,ART[k]);$('file').value='';draw()};im.src=URL.createObjectURL(f)};
-// Gameplay
-const held=new Map(),keys=new Set();
-function tone(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(play.out);o.start(t);o.stop(t+d)}
-async function start(s){
- if(play)return;if(S.note<1){$('status').textContent='Not musik habis. Beli di Shop.';return}
- ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
- const d=DIFF[diff],n=d.k.length,beat=60/(CFG.bpms[s.n]||s.bpm),p=play={d,n,s,out:ac.createGain(),notes:[],score:0,combo:0,miss:0,extra:0,boost:bonus(s.g)};
- p.out.connect(ac.destination);$('game').hidden=false;$('mid').textContent='Memuat';$('lanes').replaceChildren();$('gems').replaceChildren();$('trail').replaceChildren();$('hud').textContent='0';
- let buf;try{const r=await fetch('audio/'+s.n.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.mp3');if(r.ok)buf=await ac.decodeAudioData(await r.arrayBuffer())}catch(e){}
- if(play!==p)return;
- S.note--;save();p.t0=ac.currentTime+2;
- if(buf){const a=ac.createBufferSource();a.buffer=buf;a.connect(p.out);a.start(p.t0);p.len=buf.duration}
- else{p.len=beat*66;for(let i=0;i<64;i++){const t=p.t0+i*beat;tone(110,t,.15,'sine',.5);tone(262*2**([0,4,7,12,9,7,4,2][(i+s.g)%8]/12),t,beat*.8,'triangle',.15)}}
- for(let i=0;i<n;i++){const l=el('div','lane');l.dataset.i=i;l.style.left=i*100/n+'%';l.style.width=100/n+'%';l.append(el('div','ring'));$('lanes').append(l)}
- let lane=0,count=0;
- for(let t=beat*2;t<p.len-4*beat;count++){
-  lane=(lane+1+(Math.random()*(n-1)|0))%n;const o={t,path:[lane],dur:0};
-  if(diff&&count%5==4){o.dur=beat*(diff==2?3:2);
-   if(diff==2){let l=lane;for(let k=0;k<2;k++){l+=l==0?1:l==n-1?-1:Math.random()<.5?-1:1;o.path.push(l)}lane=l}}
-  o.e=el('div','gem');o.e.style.setProperty('--c',COL[s.g]);o.e.hidden=true;$('gems').append(o.e);
-  if(o.dur){o.line=document.createElementNS('http://www.w3.org/2000/svg','polyline');for(const[k,v]of Object.entries({fill:'none',stroke:COL[s.g],'stroke-width':22,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke',opacity:.75}))o.line.setAttribute(k,v);$('trail').append(o.line)}
-  p.notes.push(o);t+=o.dur?o.dur+beat:beat*d.step;
- }
- $('mid').textContent='Siap';requestAnimationFrame(loop);
-}
-// posisi lajur not pada u (0..1), belokan dibuat halus
-function at(o,u){const a=o.path;if(a.length<2)return a[0];const x=Math.min(1,Math.max(0,u))*(a.length-1),i=Math.min(a.length-2,x|0),f=x-i;return a[i]+(a[i+1]-a[i])*f*f*(3-2*f)}
-const now=()=>ac.currentTime-play.t0-CFG.off/1000,pressed=()=>[...held.values(),...keys];
-function judge(text,pts){const p=play;if(pts){p.combo++;const base=Math.round(pts*(1+Math.min(p.combo,50)/100)),plus=Math.round(base*p.boost/100);p.score+=base+plus;p.extra+=plus}else{p.combo=0;p.miss++}$('mid').textContent=text+(p.combo>1?`\n${p.combo} kombo`:'');$('hud').textContent=`${p.score}  💖+${p.boost}%`}
-function end(o,text,pts){o.done=true;o.e.remove();o.line?.remove();judge(text,pts)}
-function loop(){
- const p=play;if(!p)return;const t=now(),y=time=>85-(time-t)*p.d.speed*100,x=l=>(l+.5)*100/p.n;
- for(const o of p.notes){if(o.done)continue;if(y(o.t)<-10)break;
-  let u=0;
-  if(o.on){u=(t-o.t)/o.dur;
-   if(u>=1){end(o,'Bagus',300);continue}
-   if(pressed().some(l=>Math.abs(l-at(o,u))<.75))o.last=t;else if(t-o.last>.2){end(o,'Lepas',0);continue}
-  }else if(t-o.t>.17){end(o,'Miss',0);continue}
-  o.e.hidden=false;o.e.style.left=x(at(o,u))+'%';o.e.style.top=(o.on?85:y(o.t))+'%';
-  if(o.line)o.line.setAttribute('points',Array.from({length:25},(_,k)=>{const v=u+(1-u)*k/24;return x(at(o,v))+','+y(o.t+v*o.dur)}).join(' '));
- }
- if(t>p.len){const c=[50,100,150][DIFF.indexOf(p.d)];S.coin+=c;save();quit();$('status').textContent=`${p.s.n}: skor ${p.score} (${p.extra} dari kartu), ${p.miss?p.miss+' miss':'full combo'}, +${c} koin`;return}
- requestAnimationFrame(loop);
-}
-function hit(l){
- if(!play?.t0)return;const t=now(),o=play.notes.find(o=>!o.done&&!o.on&&o.path[0]==l&&Math.abs(o.t-t)<.17);if(!o)return;
- const good=Math.abs(o.t-t)<.07;
- if(o.dur){o.on=true;o.last=t;$('mid').textContent='Tahan'}else end(o,good?'Perfect':'Great',good?300:150);
-}
-const laneAt=e=>{const a=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList.contains('lane'));return a?+a.dataset.i:null};
-$('lanes').onpointerdown=e=>{e.preventDefault();const l=laneAt(e);if(l!=null){held.set(e.pointerId,l);hit(l)}};
-addEventListener('pointermove',e=>{if(held.has(e.pointerId)){const l=laneAt(e);if(l!=null)held.set(e.pointerId,l)}});
-for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>held.delete(e.pointerId));
-addEventListener('keydown',e=>{if(!play)return;const i=play.d.k.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();if(!e.repeat){keys.add(i);hit(i)}}});
-addEventListener('keyup',e=>{if(play)keys.delete(play.d.k.indexOf(e.key.toLowerCase()))});
-function quit(){if(!play)return;play.out.disconnect();play=null;held.clear();keys.clear();$('game').hidden=true;draw()}
-$('quit').onclick=quit;
-draw();
-</script></body></html>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--font-ui);
+      color: var(--ify-ink);
+      background: linear-gradient(135deg, var(--ify-bg) 0%, var(--ify-bg-alt) 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+    [hidden] { display: none !important; }
+
+    .font-display { font-family: var(--font-display); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+
+    /* Shell */
+    main {
+      min-height: 100dvh;
+      padding: 20px;
+      background: var(--wp-bg, linear-gradient(135deg, var(--ify-bg) 0%, var(--ify-bg-alt) 100%)) center/cover fixed;
+    }
+
+    /* Buttons (tanpa pseudo-element agar rapi saat di-import ke Figma) */
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--ify-radius-btn);
+      border: 2px solid var(--ify-border);
+      background: var(--ify-surface);
+      color: var(--ify-ink);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ify-border);
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease;
+      white-space: nowrap;
+    }
+    .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ify-border); }
+    .btn-primary {
+      background: var(--ify-accent);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 0 rgba(75, 38, 103, 0.16);
+    }
+    .btn-primary:active:not(:disabled) { box-shadow: 0 1px 0 rgba(75, 38, 103, 0.16); }
+    .btn-sm { padding: 7px 14px; font-size: 12px; }
+    .icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* Panels */
+    .panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid var(--ify-border);
+      border-radius: var(--ify-radius-panel);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .status-bar {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--ify-surface);
+      border: 1.5px solid var(--ify-border);
+      color: var(--ify-accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .status-bar:empty { display: none; }
+
+    /* Login */
+    #screen-login {
+      min-height: calc(100dvh - 40px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 16px;
+    }
+    .login-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--ify-surface);
+      border: 3px solid var(--ify-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ify-accent);
+      margin-bottom: 16px;
+      box-shadow: 0 8px 22px rgba(255, 95, 162, 0.16);
+      animation: bob 2.2s ease-in-out infinite;
+    }
+    @keyframes bob { 50% { transform: translateY(-6px); } }
+    .login-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--ify-accent);
+      text-shadow: 3px 3px 0 #ffffff, 6px 6px 0 var(--ify-gold);
+    }
+    .login-sub {
+      margin: 0 0 24px;
+      color: var(--ify-ink-muted);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+    /* Header / Top Bar */
+    .player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+    .player-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .avatar-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      background: var(--ify-accent) center/cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(75, 38, 103, 0.16);
+      flex-shrink: 0;
+    }
+    .player-name { font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+    .meta-line { font-size: 12px; color: var(--ify-ink-muted); font-weight: 500; }
+
+    /* Home Menu */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 12vh;
+    }
+    @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; margin-top: 24px; } }
+    .menu-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 142px;
+      padding: 20px;
+      border-radius: var(--ify-radius-panel);
+      border: 2px solid var(--ify-border);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ify-ink);
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ify-border);
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+      text-align: center;
+    }
+    .menu-card:active { transform: translateY(2px); }
+    .menu-card.primary {
+      background: var(--ify-accent);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 0 rgba(75, 38, 103, 0.18);
+    }
+    .menu-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 95, 162, 0.12);
+      color: var(--ify-accent);
+    }
+    .menu-card.primary .menu-icon { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+    .menu-card strong { font-family: var(--font-display); font-size: 18px; }
+    .menu-card span { font-size: 12px; opacity: 0.8; }
+
+    /* Sub header */
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      flex-wrap: wrap;
+    }
+    .sub-left { display: flex; align-items: center; gap: 10px; }
+    .sub-title { font-family: var(--font-display); font-size: 19px; font-weight: 600; margin: 0; }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+    }
+    .grid-wp {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .idol-card {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: var(--ify-radius-card);
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(75, 38, 103, 0.12);
+      overflow: hidden;
+      padding: 0;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      text-align: left;
+      cursor: pointer;
+    }
+    .idol-card.wide { aspect-ratio: 16 / 9; }
+    .idol-card.selected {
+      border-color: var(--ify-gold);
+      box-shadow: 0 0 0 3px var(--ify-gold), 0 6px 14px rgba(75, 38, 103, 0.16);
+    }
+    .idol-card.locked { filter: grayscale(0.65); opacity: 0.65; }
+    .idol-card svg.sil {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .idol-card .scrim {
+      position: relative;
+      z-index: 2;
+      padding: 18px 9px 8px;
+      background: linear-gradient(to top, rgba(35, 14, 54, 0.72), rgba(35, 14, 54, 0.25) 65%, transparent);
+      color: #ffffff;
+    }
+    .idol-card .cname { font-size: 12px; font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .idol-card .csub { font-size: 10px; opacity: 0.9; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Accordion */
+    details.group-box {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid var(--ify-border);
+      border-radius: var(--ify-radius-panel);
+      padding: 0 16px 14px;
+      margin-bottom: 10px;
+    }
+    details.group-box summary {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      padding: 14px 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      list-style: none;
+    }
+    details.group-box summary::-webkit-details-marker { display: none; }
+    .dot-swatch { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .count-muted { font-family: var(--font-mono); font-size: 12px; color: var(--ify-ink-muted); font-weight: 500; }
+
+    /* Inputs */
+    .field-input, .field-select {
+      padding: 9px 14px;
+      border-radius: var(--ify-radius-btn);
+      border: 2px solid var(--ify-border);
+      background: var(--ify-surface);
+      font-size: 13px;
+      outline: none;
+      max-width: 100%;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 12px 0 16px;
+    }
+    .field-label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+
+    /* Song list */
+    .song-btn {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+    }
+    .song-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .song-title { font-size: 14px; font-weight: 700; display: block; }
+    .song-sub { font-size: 12px; font-weight: 500; color: var(--ify-ink-muted); display: block; }
+    .song-bonus { color: var(--ify-accent); font-family: var(--font-mono); font-size: 12px; }
+
+    /* Packs */
+    .pack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .pack-box {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--ify-bg);
+      border: 1.5px solid var(--ify-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    /* Dialogs: Reveal & 3D Viewer */
+    dialog.overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 20px;
+      border: 0;
+      color: #ffffff;
+      background: radial-gradient(circle, #7b3f8cf5 0%, #251038fa 78%);
+    }
+    dialog.overlay[open] {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    .reveal-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 780px;
+      perspective: 900px;
+    }
+    .flip-wrap {
+      width: min(136px, 26vw);
+      animation: cardFlip 0.75s cubic-bezier(0.2, 0.8, 0.3, 1.15) var(--d, 0s) both;
+    }
+    @keyframes cardFlip {
+      0% { opacity: 0; transform: translateY(40px) rotateY(180deg) scale(0.7); }
+      45% { opacity: 1; transform: translateY(0) rotateY(180deg) scale(1.06); }
+      100% { opacity: 1; transform: translateY(0) rotateY(0deg) scale(1); }
+    }
+    .viewer-stage { perspective: 1000px; cursor: grab; user-select: none; touch-action: none; padding: 12px 32px; }
+    .viewer-stage:active { cursor: grabbing; }
+    .viewer-card {
+      position: relative;
+      width: 190px;
+      aspect-ratio: 2 / 3;
+      transform-style: preserve-3d;
+      transition: transform 80ms linear;
+    }
+    .vside { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .vback {
+      transform: rotateY(180deg);
+      border-radius: var(--ify-radius-card);
+      border: 4px solid var(--ify-gold);
+      background: repeating-linear-gradient(45deg, var(--ify-accent) 0 12px, #ff7ab3 12px 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      text-align: center;
+      padding: 16px;
+    }
+
+    /* Gameplay Stage */
+    #game {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      user-select: none;
+      touch-action: none;
+      background: linear-gradient(180deg, var(--ify-stage-top) 0%, var(--ify-stage-mid) 70%, var(--ify-stage-bot) 100%);
+    }
+    #stage { position: relative; height: 100%; max-width: 720px; margin: 0 auto; overflow: hidden; }
+    #lanes { position: absolute; inset: 0; display: grid; }
+    .lane { position: relative; height: 100%; border-right: 1px solid #ffffff; }
+    .lane:first-child { border-left: 1px solid #ffffff; }
+    .lane:nth-child(odd) { background: rgba(255, 255, 255, 0.28); }
+    .lane.hit { background: linear-gradient(transparent, rgba(255, 255, 255, 0.85)); }
+    .ring {
+      position: absolute;
+      top: 85%;
+      left: 10%;
+      width: 80%;
+      height: 28px;
+      margin-top: -14px;
+      border: 4px solid #ffffff;
+      border-radius: 999px;
+      background: rgba(255, 95, 162, 0.22);
+    }
+    .keycap {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ify-ink);
+      pointer-events: none;
+    }
+    #trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #gems { position: absolute; inset: 0; pointer-events: none; }
+    #hud { position: absolute; top: 14px; left: 16px; pointer-events: none; }
+    #hud-score { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1; }
+    #hud-meta { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ify-accent); margin-top: 4px; }
+    #mid {
+      position: absolute;
+      top: 28%;
+      inset-x: 0;
+      width: 100%;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ify-accent);
+      text-shadow: 2px 2px 0 #ffffff, -2px -2px 0 #ffffff;
+      white-space: pre-line;
+      pointer-events: none;
+    }
+    #quit { position: absolute; top: 14px; right: 14px; z-index: 5; }
+    h3 { font-family: var(--font-display); font-size: 16px; margin: 0 0 6px; }
+    p.muted { font-size: 12px; color: var(--ify-ink-muted); margin: 0 0 10px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .login-emblem, .flip-wrap { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- 01. LOGIN -->
+    <section id="screen-login" data-figma-layer="01 / Login">
+      <div class="login-emblem" aria-hidden="true" data-figma-layer="Icon / Stage Emblem">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" x2="12" y1="19" y2="22" />
+        </svg>
+      </div>
+      <h1 class="login-title" id="login-title" data-figma-layer="Heading / Game Title">Idol For You</h1>
+      <p class="login-sub">Game irama konser pastel · koleksi kartu idol dan panggung musik</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-enter-local" data-figma-layer="Button / Primary / Masuk">Masuk &amp; Mainkan</button>
+        <button type="button" class="btn" id="btn-open-setup" data-figma-layer="Button / Secondary / Buat Profil">Buat Profil Baru</button>
+      </div>
+      <p class="muted" style="margin-top:16px">Penyimpanan lokal otomatis aktif. Konfigurasi Firebase (idol-for-you) tersedia di bagian skrip untuk integrasi Google Sign-In.</p>
+    </section>
+
+    <!-- 02. SETUP PROFIL -->
+    <section id="screen-setup" class="wrap" data-figma-layer="02 / Setup Profil" hidden>
+      <div class="panel">
+        <h2 class="font-display" style="margin:0 0 12px;font-size:24px">Buat profilmu</h2>
+        <label class="field-label" for="setup-name">Username</label>
+        <input id="setup-name" class="field-input" maxlength="20" placeholder="Username" style="width:260px;margin-bottom:16px" />
+        <h3>Pilih 1 foto profil gratis</h3>
+        <div class="grid" id="setup-avs" style="margin-bottom:16px"></div>
+        <h3>Pilih 1 wallpaper gratis</h3>
+        <div class="grid-wp" id="setup-wps" style="margin-bottom:18px"></div>
+        <button type="button" class="btn btn-primary" id="btn-setup-done">Lanjut</button>
+        <span id="setup-msg" class="muted" style="margin-left:10px"></span>
+      </div>
+    </section>
+
+    <!-- 03. HOME -->
+    <section id="screen-home" class="wrap" data-figma-layer="03 / Home Menu" hidden>
+      <header class="panel player-bar" data-figma-layer="Header / Player Bar">
+        <div class="player-info">
+          <div class="avatar-circle" id="home-avatar">M</div>
+          <div>
+            <div class="player-name" id="home-name">Mina</div>
+            <div class="meta-line mono" id="home-wallet">600 koin · 10 not · Tim 3/3</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-go-settings">Pengaturan</button>
+      </header>
+      <div class="menu-grid" data-figma-layer="Grid / Menu Utama">
+        <button type="button" class="menu-card" data-go="cards" data-figma-layer="Card / Koleksi Kartu">
+          <div class="menu-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </div>
+          <strong>Koleksi kartu</strong>
+          <span id="home-cards-sub">Lihat tim 3/3</span>
+        </button>
+        <button type="button" class="menu-card" data-go="shop" data-figma-layer="Card / Shop">
+          <div class="menu-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <strong>Shop</strong>
+          <span>Pack kartu &amp; not musik</span>
+        </button>
+        <button type="button" class="menu-card primary" data-go="play" data-figma-layer="Card / Mainkan">
+          <div class="menu-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <strong>Mainkan</strong>
+          <span>16 lagu konser</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SUB HEADER (shared by Cards, Shop, Play, Settings) -->
+    <div id="sub-header" class="wrap" hidden>
+      <header class="panel sub-header" data-figma-layer="Header / Sub Navigation">
+        <div class="sub-left">
+          <button type="button" class="btn btn-sm" data-go="home">Kembali</button>
+          <h2 class="sub-title" id="sub-title">Koleksi kartu</h2>
+        </div>
+        <span class="meta-line mono" id="sub-wallet"></span>
+      </header>
+      <div id="status" class="status-bar" role="status"></div>
+    </div>
+
+    <!-- 04. KOLEKSI KARTU -->
+    <section id="screen-cards" class="wrap" data-figma-layer="04 / Koleksi Kartu" hidden>
+      <div class="panel" id="team-info" style="font-size:12.5px"></div>
+      <div id="groups-box"></div>
+    </section>
+
+    <!-- 05. SHOP -->
+    <section id="screen-shop" class="wrap" data-figma-layer="05 / Shop" hidden>
+      <div class="panel panel-row">
+        <div>
+          <h3>Isi koin via Saweria</h3>
+          <p class="muted" style="margin:0">1 koin = Rp1 · Koin masuk otomatis sejumlah yang dibayar.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-saweria">Bayar lewat Saweria</button>
+      </div>
+      <div class="panel">
+        <h3>Pack kartu (5 kartu)</h3>
+        <p class="muted">Kartu kembar diganti 30 koin.</p>
+        <div class="pack-grid" id="shop-packs"></div>
+      </div>
+      <div class="panel panel-row">
+        <div>
+          <h3>Not musik</h3>
+          <p class="muted" style="margin:0">1 not untuk sekali main · Tiap hari diisi minimal 5.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-buy-notes">Beli 5 not (100 koin)</button>
+      </div>
+      <div class="panel">
+        <h3>Kartu spesial event</h3>
+        <div class="grid" id="shop-events" style="margin-top:8px"></div>
+      </div>
+      <div class="panel">
+        <h3>Foto profil (200 koin)</h3>
+        <div class="grid" id="shop-avs" style="margin-top:8px"></div>
+      </div>
+      <div class="panel">
+        <h3>Wallpaper (300 koin)</h3>
+        <div class="grid-wp" id="shop-wps" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <!-- 06. PILIH LAGU -->
+    <section id="screen-play" class="wrap" data-figma-layer="06 / Pilih Lagu" hidden>
+      <div class="btn-row" id="diff-tabs" style="justify-content:flex-start;margin-bottom:14px"></div>
+      <div id="song-list"></div>
+    </section>
+
+    <!-- 10. PENGATURAN -->
+    <section id="screen-settings" class="wrap" data-figma-layer="10 / Pengaturan Developer" hidden>
+      <div class="panel">
+        <p class="muted">Khusus developer (kim.hyunsa01@gmail.com) · Mengubah token visual &amp; pengaturan permainan.</p>
+        <div class="form-grid">
+          <label><span class="field-label">Nama game</span><input id="cfg-name" class="field-input" style="width:100%" /></label>
+          <label><span class="field-label">Warna aksen</span><input id="cfg-color" type="color" style="width:48px;height:38px;border:0;background:transparent;cursor:pointer" /></label>
+          <label><span class="field-label">Offset not (ms)</span><input id="cfg-off" type="number" class="field-input mono" style="width:100%" /></label>
+          <label><span class="field-label">Lagu &amp; BPM</span>
+            <div style="display:flex;gap:8px">
+              <select id="cfg-song" class="field-select" style="flex:1"></select>
+              <input id="cfg-bpm" type="number" min="60" max="220" class="field-input mono" style="width:84px" />
+            </div>
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="cfg-art" class="field-select"></select>
+          <label class="btn btn-sm">Unggah Gambar<input id="cfg-file" type="file" accept="image/*" hidden /></label>
+          <button type="button" class="btn btn-sm" id="btn-reset-save">Reset Data Lokal</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 08. REVEAL OVERLAY -->
+  <dialog id="dlg-reveal" class="overlay" aria-label="Kartu yang didapat">
+    <div class="reveal-row" id="reveal-cards"></div>
+    <button type="button" class="btn btn-primary" id="btn-reveal-close">Selesai</button>
+  </dialog>
+
+  <!-- 09. 3D CARD VIEWER -->
+  <dialog id="dlg-viewer" class="overlay" aria-label="Detail kartu 3D">
+    <div class="viewer-stage" id="viewer-stage">
+      <div class="viewer-card" id="viewer-card">
+        <div class="vside" id="viewer-front"></div>
+        <div class="vside vback" id="viewer-back"></div>
+      </div>
+    </div>
+    <p id="viewer-msg" class="muted" style="color:#f3e8ff;margin:0"></p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-sm" id="btn-vflip">Balik kartu</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-veq">Pasang ke tim</button>
+      <button type="button" class="btn btn-sm" id="btn-vclose">Tutup</button>
+    </div>
+  </dialog>
+
+  <!-- 07. GAMEPLAY STAGE -->
+  <div id="game" hidden>
+    <div id="stage">
+      <div id="lanes"></div>
+      <svg id="trail" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <div id="gems"></div>
+      <div id="hud">
+        <div id="hud-score">0</div>
+        <div id="hud-meta"></div>
+      </div>
+      <div id="mid">Siap</div>
+      <button type="button" class="btn btn-sm" id="quit">Keluar</button>
+    </div>
+  </div>
+
+  <script>
+    const GROUPS = [{"index":0,"name":"FELIZZ","members":["Chari","Jaoying","Chelsea","Pream","Acare","Sangt"],"songs":["See Through","SLAY","Friend List","Cat Me If You Can"],"color":"#ff5fa2"},{"index":1,"name":"NamtanFilm","members":["Namtan","Film","NamtanFilm"],"songs":["Pluto","A Princess' Tale","Favorite Toxic"],"color":"#38bdf8"},{"index":2,"name":"MilkLove","members":["Milk","Love","MilkLove"],"songs":["Tilt","Shot-Feel","My Only Champion","Cross the Line"],"color":"#ffaa2b"},{"index":3,"name":"EmiBonnie","members":["Emi","Bonnie","EmiBonnie"],"songs":["Fall For You","Red Kiss","Kissin' Out of Dream","Moonkey"],"color":"#4ccf8a"},{"index":4,"name":"T-POP","members":["GALCHANIE"],"songs":["Baby Tee"],"color":"#a879ff"}];
+    const SONGS = [{"id":"see-through","name":"See Through","groupIndex":0,"groupName":"FELIZZ","bpm":104},{"id":"slay","name":"SLAY","groupIndex":0,"groupName":"FELIZZ","bpm":112},{"id":"friend-list","name":"Friend List","groupIndex":0,"groupName":"FELIZZ","bpm":120},{"id":"cat-me-if-you-can","name":"Cat Me If You Can","groupIndex":0,"groupName":"FELIZZ","bpm":128},{"id":"pluto","name":"Pluto","groupIndex":1,"groupName":"NamtanFilm","bpm":104},{"id":"a-princess-tale","name":"A Princess' Tale","groupIndex":1,"groupName":"NamtanFilm","bpm":112},{"id":"favorite-toxic","name":"Favorite Toxic","groupIndex":1,"groupName":"NamtanFilm","bpm":120},{"id":"tilt","name":"Tilt","groupIndex":2,"groupName":"MilkLove","bpm":128},{"id":"shot-feel","name":"Shot-Feel","groupIndex":2,"groupName":"MilkLove","bpm":104},{"id":"my-only-champion","name":"My Only Champion","groupIndex":2,"groupName":"MilkLove","bpm":112},{"id":"cross-the-line","name":"Cross the Line","groupIndex":2,"groupName":"MilkLove","bpm":120},{"id":"fall-for-you","name":"Fall For You","groupIndex":3,"groupName":"EmiBonnie","bpm":128},{"id":"red-kiss","name":"Red Kiss","groupIndex":3,"groupName":"EmiBonnie","bpm":104},{"id":"kissin-out-of-dream","name":"Kissin' Out of Dream","groupIndex":3,"groupName":"EmiBonnie","bpm":112},{"id":"moonkey","name":"Moonkey","groupIndex":3,"groupName":"EmiBonnie","bpm":120},{"id":"baby-tee","name":"Baby Tee","groupIndex":4,"groupName":"T-POP","bpm":128}];
+    const PACKS = [{"id":"spesial","name":"Spesial","price":1,"odds":[35,20,15,1,0.1]},{"id":"diamond","name":"Diamond","price":5,"odds":[40,30,20,5,0.5]},{"id":"angel","name":"Angel","price":10,"odds":[50,35,25,10,1]}];
+    const EVENTS = [{"id":"e_0","name":"Tahun Baru","price":400,"bonus":20,"accent":"#e05347"},{"id":"e_1","name":"Bintang Pesta","price":600,"bonus":20,"accent":"#8b5cf6"},{"id":"e_2","name":"Kembang Api","price":800,"bonus":20,"accent":"#f59e0b"}];
+    const DIFFS = [{"index":0,"name":"Mudah","keys":"dfjk","lanes":4,"step":1,"speed":0.5},{"index":1,"name":"Sedang","keys":"df jk","lanes":5,"step":0.75,"speed":0.65},{"index":2,"name":"Sulit","keys":"sdfjkl","lanes":6,"step":0.5,"speed":0.75}];
+    const TIERS = ["B","A","S","SS","SSR"];
+    const BONUS = [5,8,12,16,20];
+    const SINGLE_ODDS = [25,15,8,1,0.3];
+    const REWARDS = [50,100,150];
+
+    const AVATARS = GROUPS.flatMap((g) => g.members.map((name, m) => ({ id: g.index + '_' + m, name, groupIndex: g.index, key: 'av_' + g.index + '_' + m })));
+    const WALLPAPERS = GROUPS.map((g) => ({ id: '' + g.index, name: g.name, groupIndex: g.index, key: 'wp_' + g.index }));
+
+    const STORE_CFG = 'ify_gh_tokens_v1';
+    const STORE_SAVE = 'ify_gh_save_v1';
+
+    const DEFAULT_CFG = {"gameName":"Idol For You","accent":"#ff5fa2","bg":"#fff1f8","bgAlt":"#d9ecff","surface":"#ffffff","border":"#ffd3e8","ink":"#4b2667","inkMuted":"#7d5b97","gold":"#ffc933","stageTop":"#cfe8ff","stageMid":"#ffd9ee","stageBot":"#fff3c4","radiusCard":18,"radiusPanel":22,"radiusBtn":999,"groupColors":["#ff5fa2","#38bdf8","#ffaa2b","#4ccf8a","#a879ff"],"fontDisplay":"Fredoka","fontBody":"Plus Jakarta Sans"};
+    let CFG = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem(STORE_CFG) || '{}'));
+
+    function freshSave() {
+      return {
+        name: "Mina",
+        coin: 600,
+        note: 10,
+        day: new Date().toDateString(),
+        av: '0_0',
+        wp: '0',
+        own: { av: ['0_0'], wp: ['0'] },
+        cards: GROUPS.map((g) => g.index + '_0_0').concat(['0_1_2', '1_0_3']),
+        team: ['0_0_0', '0_1_2', '1_0_3'],
+        off: 0,
+        bpms: {},
+        art: {}
+      };
+    }
+
+    let S = Object.assign(freshSave(), JSON.parse(localStorage.getItem(STORE_SAVE) || '{}'));
+    const today = new Date().toDateString();
+    if (S.day !== today) { S.day = today; S.note = Math.max(S.note, 5); }
+
+    const $ = (id) => document.getElementById(id);
+    const save = () => { localStorage.setItem(STORE_SAVE, JSON.stringify(S)); localStorage.setItem(STORE_CFG, JSON.stringify(CFG)); };
+    const status = (msg) => { $('status').textContent = msg || ''; };
+    const oddsText = (o) => TIERS.map((t, i) => t + ' ' + o[i] + '%').join(' · ');
+    const teamBonus = (gIdx) => S.team.reduce((a, id) => {
+      const p = id.split('_');
+      return a + (p[0] === 'e' ? 20 : (BONUS[+p[2]] || 0) * (+p[0] === gIdx ? 2 : 1));
+    }, 0);
+
+    function applyTheme() {
+      const r = document.documentElement.style;
+      r.setProperty('--ify-accent', CFG.accent);
+      r.setProperty('--ify-bg', CFG.bg);
+      r.setProperty('--ify-bg-alt', CFG.bgAlt);
+      r.setProperty('--ify-ink', CFG.ink);
+      r.setProperty('--ify-gold', CFG.gold);
+      document.title = CFG.gameName;
+      $('login-title').textContent = CFG.gameName;
+    }
+
+    function cardMarkup(title, sub, color, customSrc, wide, selected, locked) {
+      const bg = customSrc
+        ? 'url(' + customSrc + ') center/cover no-repeat, linear-gradient(145deg,' + color + ',#ffc4e1)'
+        : 'linear-gradient(145deg,' + color + ',#ffc4e1)';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'idol-card' + (wide ? ' wide' : '') + (selected ? ' selected' : '') + (locked ? ' locked' : '');
+      btn.style.background = bg;
+      if (!customSrc) {
+        btn.innerHTML = '<svg class="sil" viewBox="0 0 120 140" aria-hidden="true"><circle cx="60" cy="48" r="28" fill="#fff" fill-opacity="0.22"/><circle cx="60" cy="44" r="15" fill="#fff" fill-opacity="0.62"/><path d="M32 94 Q60 64 88 94 L88 120 L32 120 Z" fill="#fff" fill-opacity="0.48"/></svg>';
+      }
+      const scrim = document.createElement('div');
+      scrim.className = 'scrim';
+      const n = document.createElement('span'); n.className = 'cname'; n.textContent = title;
+      const s = document.createElement('span'); s.className = 'csub'; s.textContent = sub;
+      scrim.append(n, s);
+      btn.append(scrim);
+      return btn;
+    }
+
+    let diffIdx = 0;
+    let openGroup = 0;
+
+    function go(screen) {
+      ['login', 'setup', 'home', 'cards', 'shop', 'play', 'settings'].forEach((id) => {
+        $('screen-' + id).hidden = id !== screen;
+      });
+      const showSub = ['cards', 'shop', 'play', 'settings'].includes(screen);
+      $('sub-header').hidden = !showSub;
+      $('sub-title').textContent = { cards: 'Koleksi kartu', shop: 'Shop', play: 'Mainkan', settings: 'Pengaturan' }[screen] || '';
+      status('');
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
+    $('btn-enter-local').onclick = () => go('home');
+    $('btn-open-setup').onclick = () => go('setup');
+    $('btn-go-settings').onclick = () => go('settings');
+
+    function roll(odds) {
+      let x = Math.random() * 100, i = 0;
+      while (i < odds.length - 1 && x >= odds[i]) x -= odds[i++];
+      return i;
+    }
+
+    function drawCard(gIdx, odds) {
+      const r = roll(odds);
+      const m = (Math.random() * GROUPS[gIdx].members.length) | 0;
+      const id = gIdx + '_' + m + '_' + r;
+      const dup = S.cards.includes(id);
+      if (dup) S.coin += 30;
+      else S.cards.push(id);
+      return { gIdx, m, r, id, dup };
+    }
+
+    function showReveal(list, msg) {
+      const box = $('reveal-cards');
+      box.replaceChildren();
+      list.forEach((c, i) => {
+        const w = document.createElement('div');
+        w.className = 'flip-wrap';
+        w.style.setProperty('--d', i * 0.14 + 's');
+        const g = GROUPS[c.gIdx];
+        const col = CFG.groupColors[c.gIdx] || CFG.accent;
+        w.append(cardMarkup(g.members[c.m], TIERS[c.r] + (c.dup ? ' · kembar' : ' · baru'), col, S.art['c_' + c.id], false, c.r >= 3, false));
+        box.append(w);
+      });
+      $('dlg-reveal').showModal();
+      $('btn-reveal-close').onclick = () => { $('dlg-reveal').close(); status(msg); };
+    }
+
+    let vState = { rx: 0, ry: -8, flipped: false, id: '' };
+    function paintViewer() {
+      $('viewer-card').style.transform = 'rotateX(' + vState.rx + 'deg) rotateY(' + (vState.ry + (vState.flipped ? 180 : 0)) + 'deg)';
+    }
+
+    function openViewer(id, key, color, title, sub) {
+      vState = { rx: 0, ry: -8, flipped: false, id };
+      $('viewer-front').replaceChildren(cardMarkup(title, sub, color, S.art[key], false, false, false));
+      $('viewer-back').innerHTML = '<div style="font-size:20px">' + CFG.gameName + '</div><div style="font-size:12px;opacity:.9">' + title + '</div>';
+      const syncBtn = () => {
+        $('btn-veq').textContent = S.team.includes(id) ? 'Lepas dari tim' : 'Pasang ke tim';
+        $('viewer-msg').textContent = 'Geser kartu untuk memutar · Tim ' + S.team.length + '/3';
+      };
+      syncBtn();
+      $('btn-veq').onclick = () => {
+        const i = S.team.indexOf(id);
+        if (i >= 0) S.team.splice(i, 1);
+        else if (S.team.length < 3) S.team.push(id);
+        else { $('viewer-msg').textContent = 'Tim penuh (3/3). Lepas satu kartu dulu.'; return; }
+        save(); render(); syncBtn();
+      };
+      paintViewer();
+      $('dlg-viewer').showModal();
+    }
+
+    $('viewer-stage').onpointermove = (e) => {
+      if (e.buttons !== 1) return;
+      vState.rx = Math.max(-35, Math.min(35, vState.rx - e.movementY * 0.45));
+      vState.ry += e.movementX * 0.6;
+      paintViewer();
+    };
+    $('btn-vflip').onclick = () => { vState.flipped = !vState.flipped; paintViewer(); };
+    $('btn-vclose').onclick = () => $('dlg-viewer').close();
+
+    function render() {
+      applyTheme();
+      const wallet = S.coin + ' koin · ' + S.note + ' not';
+      $('home-name').textContent = S.name;
+      $('home-wallet').textContent = wallet + ' · Tim ' + S.team.length + '/3';
+      $('home-cards-sub').textContent = S.cards.length + ' kartu · tim ' + S.team.length + '/3';
+      $('sub-wallet').textContent = wallet;
+
+      const av = AVATARS.find((x) => x.id === S.av);
+      const avEl = $('home-avatar');
+      if (av && S.art[av.key]) {
+        avEl.style.backgroundImage = 'url(' + S.art[av.key] + ')';
+        avEl.textContent = '';
+      } else {
+        avEl.style.backgroundImage = 'none';
+        avEl.style.backgroundColor = (av && CFG.groupColors[av.groupIndex]) || CFG.accent;
+        avEl.textContent = (S.name || 'M')[0].toUpperCase();
+      }
+
+      const wp = WALLPAPERS.find((x) => x.id === S.wp);
+      if (wp && S.art[wp.key] && $('screen-setup').hidden) {
+        document.documentElement.style.setProperty('--wp-bg', 'linear-gradient(rgba(255,244,250,.72),rgba(241,246,255,.82)),url(' + S.art[wp.key] + ')');
+      } else {
+        document.documentElement.style.removeProperty('--wp-bg');
+      }
+
+      // Setup
+      $('setup-name').value = S.name;
+      $('setup-avs').replaceChildren();
+      AVATARS.forEach((a) => {
+        const el = cardMarkup(a.name, S.av === a.id ? 'Dipilih' : 'Gratis', CFG.groupColors[a.groupIndex] || CFG.accent, S.art[a.key], false, S.av === a.id, false);
+        el.onclick = () => { S.av = a.id; render(); };
+        $('setup-avs').append(el);
+      });
+      $('setup-wps').replaceChildren();
+      WALLPAPERS.forEach((w) => {
+        const el = cardMarkup(w.name, S.wp === w.id ? 'Dipilih' : 'Gratis', CFG.groupColors[w.groupIndex] || CFG.accent, S.art[w.key], true, S.wp === w.id, false);
+        el.onclick = () => { S.wp = w.id; render(); };
+        $('setup-wps').append(el);
+      });
+
+      // Cards
+      $('team-info').textContent = 'Tim kartu ' + S.team.length + '/3 · Ketuk kartu milikmu untuk melihat 3D dan memasangnya. Bonus grup sendiri dua kali lipat.';
+      const gb = $('groups-box');
+      gb.replaceChildren();
+      GROUPS.forEach((g) => {
+        const d = document.createElement('details');
+        d.className = 'group-box';
+        d.open = openGroup === g.index;
+        d.ontoggle = () => { if (d.open) openGroup = g.index; };
+        const sum = document.createElement('summary');
+        const col = CFG.groupColors[g.index] || g.color;
+        const have = S.cards.filter((c) => c.startsWith(g.index + '_')).length;
+        sum.innerHTML = '<span class="dot-swatch" style="background:' + col + '"></span><span>' + g.name + '</span><span class="count-muted">' + have + '/' + (g.members.length * 5) + '</span>';
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px';
+        const pull = document.createElement('button');
+        pull.type = 'button'; pull.className = 'btn btn-primary btn-sm'; pull.textContent = 'Buka kartu (100 koin)';
+        pull.onclick = () => {
+          if (S.coin < 100) { status('Koin kurang.'); return; }
+          S.coin -= 100;
+          const c = drawCard(g.index, SINGLE_ODDS);
+          save(); render();
+          showReveal([c], g.members[c.m] + ' ' + TIERS[c.r] + (c.dup ? ' sudah ada, +30 koin.' : ' masuk koleksi!'));
+        };
+        const od = document.createElement('span'); od.className = 'muted'; od.style.margin = '0'; od.textContent = 'Peluang: ' + oddsText(SINGLE_ODDS);
+        row.append(pull, od);
+        const grid = document.createElement('div'); grid.className = 'grid';
+        g.members.forEach((mName, mIdx) => {
+          TIERS.forEach((t, tIdx) => {
+            const id = g.index + '_' + mIdx + '_' + tIdx;
+            const own = S.cards.includes(id);
+            const inT = S.team.includes(id);
+            const el = cardMarkup(mName, t + ' +' + BONUS[tIdx] + '%' + (inT ? ' · Tim' : ''), col, S.art['c_' + id], false, inT, !own);
+            if (own) el.onclick = () => openViewer(id, 'c_' + id, col, mName, t + ' +' + BONUS[tIdx] + '% · ' + g.name);
+            grid.append(el);
+          });
+        });
+        d.append(sum, row, grid);
+        gb.append(d);
+      });
+
+      // Shop
+      $('shop-packs').replaceChildren();
+      PACKS.forEach((p) => {
+        const box = document.createElement('div'); box.className = 'pack-box';
+        box.innerHTML = '<div><strong class="font-display">Pack ' + p.name + ' · ' + p.price + ' koin</strong><div class="muted" style="margin:4px 0 0;font-size:11px">' + oddsText(p.odds) + '</div></div>';
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-primary btn-sm'; btn.textContent = 'Buka 5 Kartu';
+        btn.onclick = () => {
+          if (S.coin < p.price) { status('Koin kurang.'); return; }
+          S.coin -= p.price;
+          const got = Array.from({ length: 5 }, () => drawCard((Math.random() * GROUPS.length) | 0, p.odds));
+          save(); render();
+          showReveal(got, 'Pack ' + p.name + ' dibuka!');
+        };
+        box.append(btn);
+        $('shop-packs').append(box);
+      });
+      $('shop-events').replaceChildren();
+      EVENTS.forEach((ev) => {
+        const own = S.cards.includes(ev.id);
+        const inT = S.team.includes(ev.id);
+        const el = cardMarkup(ev.name, own ? (inT ? 'Di tim' : '+' + ev.bonus + '% poin') : ev.price + ' koin', ev.accent, S.art[ev.id], false, inT, false);
+        el.onclick = () => {
+          if (own) openViewer(ev.id, ev.id, ev.accent, ev.name, 'Kartu event · +' + ev.bonus + '% poin');
+          else if (S.coin >= ev.price) { S.coin -= ev.price; S.cards.push(ev.id); save(); render(); status('Kartu event ' + ev.name + ' dibeli.'); }
+          else status('Koin kurang.');
+        };
+        $('shop-events').append(el);
+      });
+      $('shop-avs').replaceChildren();
+      AVATARS.forEach((a) => {
+        const own = S.own.av.includes(a.id);
+        const el = cardMarkup(a.name, S.av === a.id ? 'Dipakai' : own ? 'Dimiliki' : '200 koin', CFG.groupColors[a.groupIndex] || CFG.accent, S.art[a.key], false, S.av === a.id, !own);
+        el.onclick = () => {
+          if (!own) { if (S.coin < 200) { status('Koin kurang.'); return; } S.coin -= 200; S.own.av.push(a.id); }
+          S.av = a.id; save(); render();
+        };
+        $('shop-avs').append(el);
+      });
+      $('shop-wps').replaceChildren();
+      WALLPAPERS.forEach((w) => {
+        const own = S.own.wp.includes(w.id);
+        const el = cardMarkup(w.name, S.wp === w.id ? 'Dipakai' : own ? 'Dimiliki' : '300 koin', CFG.groupColors[w.groupIndex] || CFG.accent, S.art[w.key], true, S.wp === w.id, !own);
+        el.onclick = () => {
+          if (!own) { if (S.coin < 300) { status('Koin kurang.'); return; } S.coin -= 300; S.own.wp.push(w.id); }
+          S.wp = w.id; save(); render();
+        };
+        $('shop-wps').append(el);
+      });
+
+      // Play
+      $('diff-tabs').replaceChildren();
+      DIFFS.forEach((d, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn-sm' + (i === diffIdx ? ' btn-primary' : '');
+        b.textContent = d.name + ' · ' + d.lanes + ' lajur';
+        b.onclick = () => { diffIdx = i; render(); };
+        $('diff-tabs').append(b);
+      });
+      $('song-list').replaceChildren();
+      SONGS.forEach((s) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn song-btn';
+        const col = CFG.groupColors[s.groupIndex] || CFG.accent;
+        const bpm = S.bpms[s.name] || s.bpm;
+        b.innerHTML = '<span class="song-meta"><span class="dot-swatch" style="background:' + col + '"></span><span><span class="song-title">' + s.name + '</span><span class="song-sub">' + s.groupName + ' · ' + bpm + ' BPM</span></span></span><span class="song-bonus">Bonus +' + teamBonus(s.groupIndex) + '%</span>';
+        b.onclick = () => startGame(s);
+        $('song-list').append(b);
+      });
+
+      // Settings
+      $('cfg-name').value = CFG.gameName;
+      $('cfg-color').value = CFG.accent;
+      $('cfg-off').value = S.off;
+      const cs = $('cfg-song');
+      if (!cs.options.length) SONGS.forEach((s, i) => cs.add(new Option(s.name, i)));
+      const curSong = SONGS[+cs.value || 0];
+      $('cfg-bpm').value = S.bpms[curSong.name] || curSong.bpm;
+      const ca = $('cfg-art');
+      if (!ca.options.length) {
+        AVATARS.forEach((a) => ca.add(new Option('Foto ' + a.name, a.key)));
+        WALLPAPERS.forEach((w) => ca.add(new Option('Wallpaper ' + w.name, w.key)));
+        EVENTS.forEach((e) => ca.add(new Option('Event ' + e.name, e.id)));
+      }
+    }
+
+    $('btn-setup-done').onclick = () => {
+      const n = $('setup-name').value.trim() || S.name;
+      if (!n) { $('setup-msg').textContent = 'Isi username terlebih dahulu.'; return; }
+      S.name = n;
+      if (!S.own.av.includes(S.av)) S.own.av.push(S.av);
+      if (!S.own.wp.includes(S.wp)) S.own.wp.push(S.wp);
+      save(); go('home');
+    };
+    $('btn-buy-notes').onclick = () => {
+      if (S.coin < 100) { status('Koin kurang.'); return; }
+      S.coin -= 100; S.note += 5; save(); render(); status('+5 not ditambahkan.');
+    };
+    $('btn-saweria').onclick = () => status('Hubungkan link Saweria milikmu di index.html agar top up otomatis aktif.');
+    $('cfg-name').onchange = (e) => { CFG.gameName = e.target.value || 'Idol For You'; save(); render(); };
+    $('cfg-color').onchange = (e) => { CFG.accent = e.target.value; save(); render(); };
+    $('cfg-off').onchange = (e) => { S.off = +e.target.value || 0; save(); };
+    $('cfg-song').onchange = () => render();
+    $('cfg-bpm').onchange = (e) => { const s = SONGS[+$('cfg-song').value || 0]; S.bpms[s.name] = Math.min(220, Math.max(60, +e.target.value || 120)); save(); };
+    $('cfg-file').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { S.art[$('cfg-art').value] = r.result; save(); render(); status('Gambar disimpan secara lokal.'); };
+      r.readAsDataURL(f); e.target.value = '';
+    };
+    $('btn-reset-save').onclick = () => { localStorage.removeItem(STORE_SAVE); localStorage.removeItem(STORE_CFG); CFG = Object.assign({}, DEFAULT_CFG); S = freshSave(); render(); status('Data lokal direset.'); };
+
+    // =====================================================================
+    // RHYTHM GAME ENGINE (Web Audio API + SVG Gem Notes + Hold/Curve Trails)
+    // =====================================================================
+    let play = null, ac = null;
+    const held = new Map(), keys = new Set();
+
+    function atLane(o, u) {
+      const a = o.path; if (a.length < 2) return a[0];
+      const x = Math.min(1, Math.max(0, u)) * (a.length - 1), i = Math.min(a.length - 2, x | 0), f = x - i;
+      return a[i] + (a[i + 1] - a[i]) * f * f * (3 - 2 * f);
+    }
+
+    function startGame(s) {
+      if (play) return;
+      if (S.note < 1) { status('Not musik habis. Beli di Shop.'); return; }
+      S.note--; save();
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+      const d = DIFFS[diffIdx], n = d.lanes, bpm = S.bpms[s.name] || s.bpm, beat = 60 / bpm;
+      const col = CFG.groupColors[s.groupIndex] || CFG.accent;
+      const out = ac.createGain(); out.connect(ac.destination);
+      const p = play = { d, n, s, out, notes: [], score: 0, combo: 0, miss: 0, extra: 0, boost: teamBonus(s.groupIndex), t0: ac.currentTime + 1.5, len: beat * 40 };
+
+      $('game').hidden = false;
+      $('mid').textContent = 'Siap';
+      $('hud-score').textContent = '0';
+      $('hud-meta').textContent = s.name + ' · Bonus +' + p.boost + '%';
+      $('lanes').style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
+      $('lanes').replaceChildren(); $('gems').replaceChildren(); $('trail').replaceChildren();
+
+      for (let i = 0; i < n; i++) {
+        const l = document.createElement('div');
+        l.className = 'lane'; l.dataset.i = i;
+        const ring = document.createElement('div'); ring.className = 'ring';
+        const kc = document.createElement('span'); kc.className = 'keycap'; kc.textContent = d.keys[i] === ' ' ? 'SPASI' : d.keys[i].toUpperCase();
+        l.append(ring, kc);
+        $('lanes').append(l);
+      }
+
+      const scale = [0, 4, 7, 12, 9, 7, 4, 2];
+      for (let i = 0; i < 40; i++) {
+        const t = p.t0 + i * beat;
+        const o1 = ac.createOscillator(), g1 = ac.createGain();
+        o1.type = 'sine'; o1.frequency.value = 110;
+        g1.gain.setValueAtTime(0.4, t); g1.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        o1.connect(g1).connect(out); o1.start(t); o1.stop(t + 0.14);
+        const o2 = ac.createOscillator(), g2 = ac.createGain();
+        o2.type = 'triangle'; o2.frequency.value = 262 * (2 ** (scale[(i + s.groupIndex) % 8] / 12));
+        g2.gain.setValueAtTime(0.14, t); g2.gain.exponentialRampToValueAtTime(0.001, t + beat * 0.78);
+        o2.connect(g2).connect(out); o2.start(t); o2.stop(t + beat * 0.78);
+      }
+
+      const ns = 'http://www.w3.org/2000/svg';
+      let lane = 0, count = 0;
+      for (let t = beat * 2; t < p.len - beat * 3; count++) {
+        lane = (lane + 1 + ((Math.random() * (n - 1)) | 0)) % n;
+        const o = { t, path: [lane], dur: 0, done: false, on: false, last: 0 };
+        if (diffIdx > 0 && count % 5 === 4) {
+          o.dur = beat * (diffIdx === 2 ? 2.5 : 1.75);
+          if (diffIdx === 2) {
+            let l = lane;
+            for (let k = 0; k < 2; k++) { l += l === 0 ? 1 : l === n - 1 ? -1 : (Math.random() < 0.5 ? -1 : 1); o.path.push(l); }
+            lane = l;
+          }
+        }
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 56 36');
+        svg.style.cssText = 'position:absolute;width:56px;height:36px;margin:-18px 0 0 -28px;display:none';
+        svg.innerHTML = '<polygon points="10,2 46,2 54,18 46,34 10,34 2,18" fill="' + col + '" stroke="#fff" stroke-width="3"/><polygon points="18,11 38,11 43,18 38,25 18,25 13,18" fill="#fff"/>';
+        $('gems').append(svg); o.el = svg;
+        if (o.dur) {
+          const line = document.createElementNS(ns, 'polyline');
+          line.setAttribute('fill', 'none'); line.setAttribute('stroke', col);
+          line.setAttribute('stroke-width', '22'); line.setAttribute('stroke-linecap', 'round');
+          line.setAttribute('stroke-linejoin', 'round'); line.setAttribute('vector-effect', 'non-scaling-stroke');
+          line.setAttribute('opacity', '0.72');
+          $('trail').append(line); o.line = line;
+        }
+        p.notes.push(o);
+        t += o.dur ? o.dur + beat : beat * d.step;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    const now = () => ac.currentTime - play.t0 - S.off / 1000;
+    const pressed = () => [...held.values(), ...keys];
+
+    function judge(text, pts) {
+      const p = play;
+      if (pts) {
+        p.combo++;
+        const base = Math.round(pts * (1 + Math.min(p.combo, 50) / 100));
+        const plus = Math.round(base * p.boost / 100);
+        p.score += base + plus; p.extra += plus;
+      } else { p.combo = 0; p.miss++; }
+      $('mid').textContent = text + (p.combo > 1 ? '\n' + p.combo + ' kombo' : '');
+      $('hud-score').textContent = p.score.toLocaleString('id-ID');
+    }
+
+    function endNote(o, text, pts) { o.done = true; o.el.remove(); if (o.line) o.line.remove(); judge(text, pts); }
+
+    function loop() {
+      const p = play; if (!p) return;
+      const t = now(), y = (tm) => 85 - (tm - t) * p.d.speed * 100, x = (l) => (l + 0.5) * 100 / p.n;
+      for (const o of p.notes) {
+        if (o.done) continue;
+        if (y(o.t) < -10) break;
+        let u = 0;
+        if (o.on) {
+          u = (t - o.t) / o.dur;
+          if (u >= 1) { endNote(o, 'Bagus', 300); continue; }
+          if (pressed().some((l) => Math.abs(l - atLane(o, u)) < 0.75)) o.last = t;
+          else if (t - o.last > 0.22) { endNote(o, 'Lepas', 0); continue; }
+        } else if (t - o.t > 0.19) { endNote(o, 'Miss', 0); continue; }
+        o.el.style.display = 'block';
+        o.el.style.left = x(atLane(o, u)) + '%';
+        o.el.style.top = (o.on ? 85 : y(o.t)) + '%';
+        if (o.line) {
+          o.line.setAttribute('points', Array.from({ length: 20 }, (_, k) => {
+            const v = u + (1 - u) * k / 19;
+            return x(atLane(o, v)) + ',' + y(o.t + v * o.dur);
+          }).join(' '));
+        }
+      }
+      if (t > p.len) {
+        const reward = REWARDS[diffIdx] || 50;
+        S.coin += reward; save();
+        const msg = p.s.name + ': skor ' + p.score.toLocaleString('id-ID') + ' (' + p.extra + ' dari kartu), ' + (p.miss ? p.miss + ' miss' : 'full combo') + ', +' + reward + ' koin.';
+        quitGame(); status(msg); return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function hit(lane) {
+      if (!play) return;
+      const t = now();
+      const o = play.notes.find((x) => !x.done && !x.on && x.path[0] === lane && Math.abs(x.t - t) < 0.19);
+      if (!o) return;
+      const good = Math.abs(o.t - t) < 0.08;
+      if (o.dur) { o.on = true; o.last = t; $('mid').textContent = 'Tahan'; }
+      else endNote(o, good ? 'Perfect' : 'Great', good ? 300 : 150);
+    }
+
+    function quitGame() {
+      if (!play) return;
+      play.out.disconnect(); play = null; held.clear(); keys.clear();
+      $('game').hidden = true; render();
+    }
+
+    $('quit').onclick = quitGame;
+    const laneAt = (e) => {
+      const a = document.elementsFromPoint(e.clientX, e.clientY).find((x) => x.classList.contains('lane'));
+      return a ? +a.dataset.i : null;
+    };
+    $('lanes').onpointerdown = (e) => { e.preventDefault(); const l = laneAt(e); if (l != null) { held.set(e.pointerId, l); hit(l); } };
+    addEventListener('pointermove', (e) => { if (held.has(e.pointerId)) { const l = laneAt(e); if (l != null) held.set(e.pointerId, l); } });
+    ['pointerup', 'pointercancel'].forEach((ev) => addEventListener(ev, (e) => held.delete(e.pointerId)));
+    addEventListener('keydown', (e) => {
+      if (!play) return;
+      const i = play.d.keys.indexOf(e.key.toLowerCase());
+      if (i >= 0) { e.preventDefault(); if (!e.repeat) { keys.add(i); hit(i); } }
+    });
+    addEventListener('keyup', (e) => { if (play) keys.delete(play.d.keys.indexOf(e.key.toLowerCase())); });
+
+    render();
+  </script>
+</body>
+</html>
