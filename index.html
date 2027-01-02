@@ -55,6 +55,23 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b9d6}
 #game{background:linear-gradient(#cfe8ff,#ffd9ee 70%,#fff3c4)}.lane{border-color:#fff}.lane:nth-child(odd){background:#ffffff40}.lane.hit{background:linear-gradient(transparent,#fff)}
 .ring{border:4px solid #fff;background:#ff5fa244}#mid{color:#ff3d8f;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff}
 #status:not(:empty){background:#fff;border-radius:16px;padding:8px 12px;max-width:760px;margin:8px auto}
+/* animasi buka kartu */
+#reveal{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;color:#fff;background:radial-gradient(circle,#7b3f8cf2,#251038fa 75%)}
+#rwrap{container-type:size;width:100%;height:100%}
+#rbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5cqh;height:100%;padding:8px}
+#rcards{display:flex;justify-content:center;gap:1.5cqw;width:100%;perspective:900px}
+.flip{position:relative;width:min(17cqw,40cqh);aspect-ratio:2/3;transform-style:preserve-3d;animation:buka .8s cubic-bezier(.2,.8,.3,1.15) var(--d) both}
+#rcards.one .flip{width:min(40cqw,44cqh)}
+.flip>div{position:absolute;inset:0;border:4px solid #fff;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.face{display:flex;flex-direction:column;justify-content:flex-end;padding:8px;background-size:cover;background-position:center;text-shadow:0 1px 4px #000;font-size:clamp(.7rem,2cqw,1rem)}
+.back{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-size:min(7cqw,16cqh);background:repeating-linear-gradient(45deg,#ff5fa2 0 12px,#ff7ab3 12px 24px)}
+.flip.r3>.face{border-color:#ffc933;box-shadow:0 0 22px #ffc933}
+.flip.r4>.face{border-color:#fff3b0;box-shadow:0 0 18px #fff,0 0 42px #ffc933}
+@keyframes buka{0%{visibility:hidden;transform:translateY(30cqh) rotateY(180deg) scale(.5)}1%{visibility:visible}45%{transform:translateY(0) rotateY(180deg) scale(1.08)}100%{visibility:visible;transform:none}}
+#rcards.skip .flip{animation:none}
+@media(prefers-reduced-motion:reduce){.flip{animation-name:muncul}}
+@keyframes muncul{from{opacity:0}to{opacity:1}}
+@media(orientation:portrait) and (max-width:700px){#reveal{inset:auto;top:0;left:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}}
 </style></head><body><main>
 <section id="login"><h1 class="title">Idol For You</h1><button class="main" id="signin">Masuk dengan Google</button><p id="lmsg" role="status"></p></section>
 <section id="setup" hidden><h2>Buat profilmu</h2><input id="uname" maxlength="20" placeholder="Username" aria-label="Username"><h3>Pilih 1 foto profil gratis</h3><div class="grid" id="sav"></div><h3>Pilih 1 wallpaper gratis</h3><div class="grid" id="swp"></div><p><button class="main" id="done">Lanjut</button> <span id="smsg" role="status"></span></p></section>
@@ -66,6 +83,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b9d6}
 <section id="play" hidden><div class="row" id="diff"></div><div id="list"></div></section>
 <section id="settings" hidden><p>Khusus developer. Berlaku untuk semua pemain.</p><label>Nama game <input id="gname"></label><br><label>Warna <input type="color" id="gcolor"></label><br><label>Offset not (ms) <input type="number" id="goff"></label><div class="row"><select id="song" aria-label="Lagu"></select><label>BPM <input type="number" id="bpm"></label></div><h3>Gambar</h3><select id="art" aria-label="Pilih gambar"></select><input type="file" id="file" accept="image/*" aria-label="File gambar"></section>
 </main>
+<dialog id="reveal" aria-label="Kartu yang didapat"><div id="rwrap"><div id="rbox"><div id="rcards" aria-live="polite"></div><button class="main" id="rbtn">Lewati</button></div></div></dialog>
 <div id="game" hidden><div id="stage"><div id="lanes"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="trail"></svg><div id="gems"></div><div id="hud"></div><div id="mid"></div><button id="quit">Keluar</button></div></div>
 <script>
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -80,6 +98,21 @@ const CARDPACKS=[['Spesial',1000,[35,20,15,1,0.1]],['Diamond',5000,[40,30,20,5,0
 const oddsText=o=>TIER.map((t,i)=>`${t} ${o[i]}%`).join(', ');
 function roll(o){let x=Math.random()*100,i=0;while(i<o.length-1&&x>=o[i])x-=o[i++];return i}
 function drawCard(g,o){const r=roll(o),m=Math.random()*GROUPS[g][1].length|0,id=`${g}_${m}_${r}`,dup=S.cards.includes(id);if(dup)S.coin+=10;else S.cards.push(id);return{g,m,r,id,dup}}
+// Memunculkan kartu satu per satu. msg ditampilkan setelah animasi ditutup.
+function reveal(list,msg){
+ const box=$('rcards'),btn=$('rbtn'),d=$('reveal');
+ box.replaceChildren();box.className=list.length==1?'one':'';btn.textContent='Lewati';
+ list.forEach((c,i)=>{
+  const w=el('div','flip r'+c.r),f=el('div','face');w.style.setProperty('--d',i*.7+'s');
+  f.style.backgroundImage=bg('c_'+c.id,c.g);
+  f.append(el('b','',GROUPS[c.g][1][c.m]),el('span','',TIER[c.r]+(c.dup?', kembar':', baru')));
+  w.append(f,el('div','back','💖'));box.append(w);
+ });
+ box.lastChild.onanimationend=()=>btn.textContent='Selesai';
+ btn.onclick=()=>{if(btn.textContent=='Lewati'){box.className+=' skip';btn.textContent='Selesai'}else d.close()};
+ d.onclose=()=>$('status').textContent=msg;
+ $('status').textContent='';d.showModal();
+}
 const WP=[],AV=[];GROUPS.forEach((g,i)=>{WP.push({id:''+i,n:g[0],g:i,key:'wp_'+i});g[1].forEach((n,m)=>AV.push({id:i+'_'+m,n,g:i,key:`av_${i}_${m}`}))});
 let S,ART={},CFG={name:'Idol For You',color:'#ff5fa2',off:0,bpms:{}},db,uid,dev=false,diff=0,play=null,ac,queue=Promise.resolve();
 // 1. GANTI dengan firebaseConfig milikmu
@@ -156,7 +189,7 @@ function draw(){
   const d=el('details'),box=el('div','grid'),btn=el('button','main','Buka kartu (100 koin)');box.id='g'+i;
   const total=g[1].length*5,have=S.cards.filter(c=>c.startsWith(i+'_')).length;
   d.open=draw.open===i;d.append(el('summary','',`${g[0]} (${have}/${total})`),btn,el('p','','Peluang: '+oddsText(ODDS)),box);d.ontoggle=()=>{if(d.open)draw.open=i};$('groups').append(d);
-  btn.onclick=()=>{if(!pay(100))return;const c=drawCard(i,ODDS);save();draw();$('status').textContent=`${g[1][c.m]} ${TIER[c.r]}${c.dup?' sudah ada, 30 koin kembali.':' masuk koleksi!'}`};
+  btn.onclick=()=>{if(!pay(100))return;const c=drawCard(i,ODDS);save();draw();reveal([c],`${g[1][c.m]} ${TIER[c.r]}${c.dup?' sudah ada, 30 koin kembali.':' masuk koleksi!'}`)};
   g[1].forEach((n,m)=>TIER.forEach((r,t)=>{const id=`${i}_${m}_${t}`,own=S.cards.includes(id);tile(box.id,'c_'+id,i,n,`${r} +${BONUS[t]}%`,team().includes(id),!own,()=>{if(own)equip(id)})}));
  });
  EVENT.forEach(([n,h],j)=>{const id='e_'+j,own=S.cards.includes(id);tile('event',id,9,n,own?(team().includes(id)?'Di tim':'+20% poin'):h+' koin',team().includes(id),false,()=>{if(own)equip(id);else if(pay(h)){S.cards.push(id);save();draw()}})});
@@ -173,7 +206,7 @@ function openPack(price,o){
  const got=Array.from({length:5},()=>drawCard(Math.random()*GROUPS.length|0,o));
  save();draw();
  for(const c of got)tile('got','c_'+c.id,c.g,GROUPS[c.g][1][c.m],c.dup?`${TIER[c.r]}, kembar +30`:TIER[c.r],false,false,null);
- $('status').textContent='Pack dibuka! Lihat 5 kartumu di bawah.';
+ reveal(got,'Pack dibuka! Lihat 5 kartumu di bawah.');
 }
 // Pembayaran Saweria: server menulis total pembelian ke wallet/{uid}
 function topUp(){
