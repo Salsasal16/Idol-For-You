@@ -133,8 +133,8 @@ const SONGS=GROUPS.flatMap((g,i)=>g[2].map(n=>({n,g:i}))).map((s,i)=>({...s,bpm:
 const DIFF=[{n:'Mudah',k:'dfjk',step:1,speed:.5},{n:'Sedang',k:'df jk',step:.75,speed:.65},{n:'Sulit',k:'sdfjkl',step:.5,speed:.75}];
 // GANTI dengan link Saweria milikmu. 1 koin = Rp1
 // peluang (%) untuk tingkat B, A, S, SS, SSR
-const ODDS=[25,15,8,1,0.3];
-const CARDPACKS=[['Spesial',1,[35,20,15,1,0.1]],['Diamond',5,[40,30,20,5,0.5]],['Angel',10,[50,35,25,10,1]]];
+const ODDS=[5,1,0.5,0.1,0.05];
+const CARDPACKS=[['Spesial',1,[8,3,0.7,0.2,0.08]],['Diamond',5,[10,5,1,0.5,0.1]],['Angel',10,[15,10,5,0.9,0.5]]];
 const oddsText=o=>TIER.map((t,i)=>`${t} ${o[i]}%`).join(', ');
 function roll(o){let x=Math.random()*100,i=0;while(i<o.length-1&&x>=o[i])x-=o[i++];return i}
 function drawCard(g,o){const r=roll(o),m=Math.random()*GROUPS[g][1].length|0,id=`${g}_${m}_${r}`,dup=S.cards.includes(id);if(dup)S.coin+=10;else S.cards.push(id);return{g,m,r,id,dup}}
