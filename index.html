@@ -494,6 +494,9 @@
       .login-emblem, .flip-wrap { animation: none; }
     }
   </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
   <main>
@@ -509,10 +512,9 @@
       <h1 class="login-title" id="login-title" data-figma-layer="Heading / Game Title">Idol For You</h1>
       <p class="login-sub">Game irama konser pastel · koleksi kartu idol dan panggung musik</p>
       <div class="btn-row">
-        <button type="button" class="btn btn-primary" id="btn-enter-local" data-figma-layer="Button / Primary / Masuk">Masuk &amp; Mainkan</button>
-        <button type="button" class="btn" id="btn-open-setup" data-figma-layer="Button / Secondary / Buat Profil">Buat Profil Baru</button>
+        <button type="button" class="btn btn-primary" id="btn-google">Masuk dengan Google</button>
       </div>
-      <p class="muted" style="margin-top:16px">Penyimpanan lokal otomatis aktif. Konfigurasi Firebase (idol-for-you) tersedia di bagian skrip untuk integrasi Google Sign-In.</p>
+      <p class="muted" id="login-msg" role="status" style="margin-top:16px">Progres tersimpan di akun Google-mu.</p>
     </section>
 
     <!-- 02. SETUP PROFIL -->
@@ -540,7 +542,7 @@
             <div class="meta-line mono" id="home-wallet">600 koin · 10 not · Tim 3/3</div>
           </div>
         </div>
-        <button type="button" class="btn btn-sm" id="btn-go-settings">Pengaturan</button>
+        <button type="button" class="btn btn-sm" id="btn-go-settings" hidden>Pengaturan</button>
       </header>
       <div class="menu-grid" data-figma-layer="Grid / Menu Utama">
         <button type="button" class="menu-card" data-go="cards" data-figma-layer="Card / Koleksi Kartu">
@@ -644,7 +646,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <select id="cfg-art" class="field-select"></select>
           <label class="btn btn-sm">Unggah Gambar<input id="cfg-file" type="file" accept="image/*" hidden /></label>
-          <button type="button" class="btn btn-sm" id="btn-reset-save">Reset Data Lokal</button>
+          <button type="button" class="btn btn-sm" id="btn-reset-save" hidden>Reset Data</button>
         </div>
       </div>
     </section>
@@ -701,11 +703,24 @@
     const AVATARS = GROUPS.flatMap((g) => g.members.map((name, m) => ({ id: g.index + '_' + m, name, groupIndex: g.index, key: 'av_' + g.index + '_' + m })));
     const WALLPAPERS = GROUPS.map((g) => ({ id: '' + g.index, name: g.name, groupIndex: g.index, key: 'wp_' + g.index }));
 
-    const STORE_CFG = 'ify_gh_tokens_v1';
-    const STORE_SAVE = 'ify_gh_save_v1';
-
     const DEFAULT_CFG = {"gameName":"Idol For You","accent":"#ff5fa2","bg":"#fff1f8","bgAlt":"#d9ecff","surface":"#ffffff","border":"#ffd3e8","ink":"#4b2667","inkMuted":"#7d5b97","gold":"#ffc933","stageTop":"#cfe8ff","stageMid":"#ffd9ee","stageBot":"#fff3c4","radiusCard":18,"radiusPanel":22,"radiusBtn":999,"groupColors":["#ff5fa2","#38bdf8","#ffaa2b","#4ccf8a","#a879ff"],"fontDisplay":"Fredoka","fontBody":"Plus Jakarta Sans"};
-    let CFG = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem(STORE_CFG) || '{}'));
+    let CFG = Object.assign({}, DEFAULT_CFG);
+
+    // ---------- Firebase: login Google + data di Firestore ----------
+    firebase.initializeApp({
+      apiKey: 'AIzaSyB1andmYWyFkxxBkN2OJIXaJ-J4fFfjYDA',
+      authDomain: 'idol-for-you.firebaseapp.com',
+      projectId: 'idol-for-you',
+      storageBucket: 'idol-for-you.firebasestorage.app',
+      messagingSenderId: '653792270671',
+      appId: '1:653792270671:web:a9c5aadbccbe3bdfcd4d3a'
+    });
+    const DEV_EMAIL = 'kim.hyunsa01@gmail.com'; // sama dengan yang di Rules
+    const auth = firebase.auth(), db = firebase.firestore();
+    // NONE = sesi hanya di memori, jadi refresh tab harus login lagi
+    const ready = auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+    const ART = {};
+    let uid = null, dev = false, queue = Promise.resolve(), stopWallet = null;
 
     function freshSave() {
       return {
@@ -724,12 +739,19 @@
       };
     }
 
-    let S = Object.assign(freshSave(), JSON.parse(localStorage.getItem(STORE_SAVE) || '{}'));
-    const today = new Date().toDateString();
-    if (S.day !== today) { S.day = today; S.note = Math.max(S.note, 5); }
+    let S = freshSave(); // diganti dengan data dari Google setelah login
 
     const $ = (id) => document.getElementById(id);
-    const save = () => { localStorage.setItem(STORE_SAVE, JSON.stringify(S)); localStorage.setItem(STORE_CFG, JSON.stringify(CFG)); };
+    const save = () => {
+      if (!uid) return;
+      const ref = db.doc('data/users/' + uid + '/save');
+      const v = JSON.stringify(S, (k, x) => (k === 'art' ? undefined : x)); // gambar disimpan terpisah
+      queue = queue.then(() => ref.set({ k: 'save', v })).catch(() => status('Gagal menyimpan. Periksa koneksi.'));
+    };
+    const share = (k, v) => db.doc('art/' + k).set({ k, v })
+      .then(() => status('Disimpan untuk semua pemain.'))
+      .catch(() => status('Ditolak. Periksa hak akses developer.'));
+    const shareCfg = () => { if (dev) share('config', JSON.stringify({ name: CFG.gameName, color: CFG.accent, off: S.off, bpms: S.bpms })); };
     const status = (msg) => { $('status').textContent = msg || ''; };
     const oddsText = (o) => TIERS.map((t, i) => t + ' ' + o[i] + '%').join(' · ');
     const teamBonus = (gIdx) => S.team.reduce((a, id) => {
@@ -784,8 +806,63 @@
     }
 
     document.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
-    $('btn-enter-local').onclick = () => go('home');
-    $('btn-open-setup').onclick = () => go('setup');
+    async function load(user) {
+      // Baca dari server. Kalau gagal, berhenti supaya progres lama tidak tertimpa.
+      const q = await db.collection('data/users/' + user.uid).get({ source: 'server' });
+      let old = null;
+      q.docs.forEach((d) => { const x = d.data(); if (x.k === 'save') old = JSON.parse(x.v); });
+      let cfg = {};
+      try {
+        (await db.collection('art').get()).docs.forEach((d) => {
+          const x = d.data();
+          if (x.k === 'config') cfg = JSON.parse(x.v); else ART[x.k] = x.v;
+        });
+      } catch (e) {}
+      S = Object.assign(freshSave(), { name: (user.displayName || 'Pemain').slice(0, 20) });
+      if (old) {
+        Object.assign(S, old);
+        if (!old.team) S.team = old.use ? [old.use] : [];
+        if (!old.bpms) S.bpms = {};
+        if (!old.off) S.off = 0;
+        S.av = S.av || '0_0';
+        S.wp = S.wp || '0';
+      }
+      S.bpms = Object.assign({}, cfg.bpms, S.bpms);
+      S.off = S.off || cfg.off || 0;
+      S.art = ART;
+      if (cfg.name) CFG.gameName = cfg.name;
+      if (cfg.color) CFG.accent = cfg.color;
+      const today = new Date().toDateString();
+      if (S.day !== today) { S.day = today; S.note = Math.max(S.note, 5); }
+      uid = user.uid;
+      dev = user.email === DEV_EMAIL;
+      $('btn-go-settings').hidden = !dev;
+      go(old ? 'home' : 'setup');
+      if (old) save();
+      // Top up Saweria yang sudah diverifikasi server
+      stopWallet = db.doc('wallet/' + uid).onSnapshot((d) => {
+        if (!d.exists || d.metadata.fromCache) return;
+        const total = d.data().total || 0, n = total - (S.paid || 0);
+        if (n > 0) { S.coin += n; S.paid = total; save(); render(); status('Pembayaran terverifikasi, +' + n + ' koin!'); }
+      }, () => {});
+    }
+
+    ready.catch(() => {});
+    $('btn-google').onclick = async () => {
+      const btn = $('btn-google'), msg = $('login-msg');
+      btn.disabled = true;
+      msg.textContent = 'Memuat...';
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await auth.signInWithPopup(provider);
+        await load(result.user);
+        msg.textContent = '';
+      } catch (e) {
+        btn.disabled = false;
+        msg.textContent = 'Belum bisa masuk (' + (e.code || 'error') + '). Coba lagi.';
+      }
+    };
     $('btn-go-settings').onclick = () => go('settings');
 
     function roll(odds) {
@@ -1034,18 +1111,27 @@
       S.coin -= 100; S.note += 5; save(); render(); status('+5 not ditambahkan.');
     };
     $('btn-saweria').onclick = () => status('Hubungkan link Saweria milikmu di index.html agar top up otomatis aktif.');
-    $('cfg-name').onchange = (e) => { CFG.gameName = e.target.value || 'Idol For You'; save(); render(); };
-    $('cfg-color').onchange = (e) => { CFG.accent = e.target.value; save(); render(); };
-    $('cfg-off').onchange = (e) => { S.off = +e.target.value || 0; save(); };
+    $('cfg-name').onchange = (e) => { CFG.gameName = e.target.value || 'Idol For You'; shareCfg(); render(); };
+    $('cfg-color').onchange = (e) => { CFG.accent = e.target.value; shareCfg(); render(); };
+    $('cfg-off').onchange = (e) => { S.off = +e.target.value || 0; save(); shareCfg(); };
     $('cfg-song').onchange = () => render();
-    $('cfg-bpm').onchange = (e) => { const s = SONGS[+$('cfg-song').value || 0]; S.bpms[s.name] = Math.min(220, Math.max(60, +e.target.value || 120)); save(); };
+    $('cfg-bpm').onchange = (e) => { const s = SONGS[+$('cfg-song').value || 0]; S.bpms[s.name] = Math.min(220, Math.max(60, +e.target.value || 120)); save(); shareCfg(); };
     $('cfg-file').onchange = (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { S.art[$('cfg-art').value] = r.result; save(); render(); status('Gambar disimpan secara lokal.'); };
-      r.readAsDataURL(f); e.target.value = '';
+      const f = e.target.files[0]; if (!f || !dev) return;
+      const k = $('cfg-art').value, im = new Image();
+      im.onload = () => { // perkecil agar muat di Firestore (maks 1 MB per dokumen)
+        const wide = k.startsWith('wp'), c = document.createElement('canvas');
+        c.width = wide ? 720 : 320;
+        c.height = wide ? 405 : k.startsWith('av') ? 320 : 480;
+        const z = Math.max(c.width / im.width, c.height / im.height);
+        c.getContext('2d').drawImage(im, (c.width - im.width * z) / 2, (c.height - im.height * z) / 2, im.width * z, im.height * z);
+        ART[k] = c.toDataURL('image/jpeg', 0.7);
+        URL.revokeObjectURL(im.src);
+        render(); share(k, ART[k]);
+      };
+      im.src = URL.createObjectURL(f);
+      e.target.value = '';
     };
-    $('btn-reset-save').onclick = () => { localStorage.removeItem(STORE_SAVE); localStorage.removeItem(STORE_CFG); CFG = Object.assign({}, DEFAULT_CFG); S = freshSave(); render(); status('Data lokal direset.'); };
 
     // =====================================================================
     // RHYTHM GAME ENGINE (Web Audio API + SVG Gem Notes + Hold/Curve Trails)
