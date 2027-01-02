@@ -66,7 +66,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b9d6}
 .face{display:flex;flex-direction:column;justify-content:flex-end;padding:8px;background-size:cover;background-position:center;text-shadow:0 1px 4px #000;font-size:clamp(.7rem,2cqw,1rem)}
 .back{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-size:min(7cqw,16cqh);background:repeating-linear-gradient(45deg,#ff5fa2 0 12px,#ff7ab3 12px 24px)}
 .flip.r3>.face{border-color:#ffc933;box-shadow:0 0 22px #ffc933}
-.flip.r4>.face{border-color:#fff3b0;box-shadow:0 0 18px #fff,0 0 42px #ffc933}
+.flip.r4>.face{border-color:#fff;box-shadow:0 0 18px #fff}
 @keyframes buka{0%{visibility:hidden;transform:translateY(30cqh) rotateY(180deg) scale(.5)}1%{visibility:visible}45%{transform:translateY(0) rotateY(180deg) scale(1.08)}100%{visibility:visible;transform:none}}
 #rcards.skip .flip{animation:none}
 @media(prefers-reduced-motion:reduce){.flip{animation-name:muncul}}
@@ -94,11 +94,13 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b9d6}
 #view.r1 .vside{border-color:#bfe6ff;box-shadow:0 0 18px #7fd0ff}
 #view.r2 .vside{border-color:#d9b8ff;box-shadow:0 0 24px #b77bff}
 #view.r3 .vside{border-color:#ffc933;box-shadow:0 0 28px #ffc933}
-#view.r4 .vside{border-color:#fff3b0;box-shadow:0 0 22px #fff,0 0 55px #ffc933}
-#view.r2 .foil,#view.r3 .foil,#view.r4 .foil,#view.ev .foil{display:block}
-#view.r3 .foil{opacity:.45}#view.r4 .foil{opacity:.6}
+#view.r4 .vside{border-color:#fff;box-shadow:0 0 16px #fff9}
+#view.r2 .foil,#view.r3 .foil,#view.ev .foil{display:block}
+#view.r3 .foil{opacity:.45}
+/* SSR: hanya kilau, warna asli kartu tetap */
+#view.r4 .glare{display:none}#view.r4 .spark i{text-shadow:0 0 6px #fff}
 #view.r3 .spark,#view.r4 .spark,#view.ev .spark{display:block}
-#view.r4 #vfront::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#fff8 50%,transparent 60%) 150% 0/300% 100%;animation:sapu 2.8s linear infinite}
+#view.r4 #vfront::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 44%,#fff6 50%,transparent 56%) 150% 0/300% 100%;animation:sapu 2.8s linear infinite}
 @keyframes sapu{to{background-position:-50% 0}}
 #view button:not(.main){color:var(--ink)}#vbox .row{justify-content:center;margin:0}#vbox p{margin:0;min-height:1.3em}
 @media(orientation:landscape) and (max-height:500px){#vcard{width:min(30cqw,40cqh)}#vbox{gap:1.5cqh}}
